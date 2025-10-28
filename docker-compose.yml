@@ -1,0 +1,64 @@
+﻿version: '3.8'
+
+services:
+  # Spring Boot 應用程式
+  lhu-backend:
+    build: .
+    container_name: lhu-backend-app
+    ports:
+      - "8087:8087"
+    environment:
+      - SPRING_PROFILES_ACTIVE=docker
+      - SPRING_DATASOURCE_URL=jdbc:sqlserver://sqlserver:1433;databaseName=lhu;encrypt=false;trustServerCertificate=true
+      - SPRING_DATASOURCE_USERNAME=sa
+      - SPRING_DATASOURCE_PASSWORD=YourPassword123!
+    volumes:
+      - ./uploads:/app/uploads
+      - ./logs:/app/logs
+    depends_on:
+      - sqlserver
+    networks:
+      - lhu-network
+    restart: unless-stopped
+
+  # SQL Server 資料庫 (本地開發用)
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2019-latest
+    container_name: lhu-sqlserver
+    environment:
+      - ACCEPT_EULA=Y
+      - SA_PASSWORD=YourPassword123!
+      - MSSQL_PID=Express
+    ports:
+      - "1433:1433"
+    volumes:
+      - sqlserver-data:/var/opt/mssql
+      - ./database/init:/docker-entrypoint-initdb.d
+    networks:
+      - lhu-network
+    restart: unless-stopped
+
+  # Nginx 反向代理
+  nginx:
+    image: nginx:alpine
+    container_name: lhu-nginx
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf
+      - ./front-end:/var/www/html
+      - ./ssl:/etc/nginx/ssl
+    depends_on:
+      - lhu-backend
+    networks:
+      - lhu-network
+    restart: unless-stopped
+
+volumes:
+  sqlserver-data:
+    driver: local
+
+networks:
+  lhu-network:
+    driver: bridge

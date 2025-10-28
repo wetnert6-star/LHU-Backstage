@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>龍華科大 - 投票系統</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft JhengHei', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: white;
+            padding: 20px 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header h1 {
+            color: #667eea;
+            font-size: 24px;
+        }
+
+        .btn-back {
+            padding: 10px 20px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            text-decoration: none;
+            transition: transform 0.2s;
+        }
+
+        .btn-back:hover {
+            transform: translateY(-2px);
+        }
+
+        .tabs {
+            background: white;
+            padding: 10px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: flex;
+            gap: 10px;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 12px;
+            background: #f5f5f5;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .tab.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .card {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            margin-bottom: 20px;
+        }
+
+        .poll-item {
+            border: 1px solid #e0e0e0;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            transition: all 0.3s;
+        }
+
+        .poll-item:hover {
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .poll-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .poll-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        .poll-type {
+            display: inline-block;
+            padding: 4px 12px;
+            background: #e3f2fd;
+            color: #1976d2;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .status-badge {
+            padding: 6px 14px;
+            border-radius: 15px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .status-ACTIVE {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-PENDING {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status-ENDED {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .poll-description {
+            color: #666;
+            font-size: 14px;
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+
+        .poll-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 13px;
+            color: #999;
+            margin-bottom: 15px;
+        }
+
+        .progress-container {
+            width: 100%;
+            background: #e0e0e0;
+            border-radius: 10px;
+            height: 8px;
+            margin: 10px 0;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            border-radius: 10px;
+            transition: width 0.3s;
+        }
+
+        .btn-vote {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .btn-vote:hover {
+            transform: translateY(-2px);
+        }
+
+        .btn-vote:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-results {
+            padding: 8px 16px;
+            background: white;
+            color: #667eea;
+            border: 2px solid #667eea;
+            border-radius: 8px;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-results:hover {
+            background: #667eea;
+            color: white;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+        }
+
+        .empty-state svg {
+            width: 100px;
+            height: 100px;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            animation: fadeIn 0.3s;
+        }
+
+        .modal-content {
+            background: white;
+            margin: 5% auto;
+            padding: 30px;
+            border-radius: 15px;
+            max-width: 600px;
+            max-height: 80vh;
+            overflow-y: auto;
+            animation: slideDown 0.3s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes slideDown {
+            from { transform: translateY(-50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        .modal-header h2 {
+            color: #333;
+            font-size: 20px;
+        }
+
+        .close {
+            font-size: 28px;
+            font-weight: bold;
+            color: #999;
+            cursor: pointer;
+        }
+
+        .close:hover {
+            color: #333;
+        }
+
+        .option-item {
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .option-item:hover {
+            border-color: #667eea;
+            background: #f8f9ff;
+        }
+
+        .option-item.selected {
+            border-color: #667eea;
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+        }
+
+        .option-item input[type="radio"] {
+            margin-right: 12px;
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+
+        .option-content {
+            display: flex;
+            align-items: center;
+        }
+
+        .option-text {
+            font-size: 16px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .option-desc {
+            font-size: 13px;
+            color: #666;
+            margin-top: 5px;
+            margin-left: 30px;
+        }
+
+        .option-votes {
+            margin-left: auto;
+            font-size: 14px;
+            color: #667eea;
+            font-weight: bold;
+        }
+
+        .alert {
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            display: none;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .voted-badge {
+            padding: 4px 10px;
+            background: #4caf50;
+            color: white;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: bold;
+            margin-left: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📊 投票系統</h1>
+            <a href="/lhu/student-dashboard.html" class="btn-back">返回儀表板</a>
+        </div>
+
+        <div class="tabs">
+            <button class="tab active" onclick="switchTab('active')">進行中</button>
+            <button class="tab" onclick="switchTab('my-votes')">我的投票</button>
+            <button class="tab" onclick="switchTab('ended')">已結束</button>
+        </div>
+
+        <div class="card">
+            <div id="pollsList">
+                <div class="empty-state">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
+                    </svg>
+                    <p>載入中...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 投票 Modal -->
+    <div id="voteModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle">投票</h2>
+                <span class="close" onclick="closeVoteModal()">&times;</span>
+            </div>
+            <div id="alertBox" class="alert"></div>
+            <div id="modalBody"></div>
+        </div>
+    </div>
+
+    <!-- 結果 Modal -->
+    <div id="resultsModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="resultsModalTitle">投票結果</h2>
+                <span class="close" onclick="closeResultsModal()">&times;</span>
+            </div>
+            <div id="resultsModalBody"></div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = window.location.origin + '/lhu/api';
+        let currentTab = 'active';
+        let currentUser = null;
+        let currentPoll = null;
+
+        // 頁面載入時檢查登入狀態
+        window.onload = function() {
+            const token = localStorage.getItem('token');
+            const userInfo = localStorage.getItem('userInfo');
+
+            if (token && userInfo) {
+                currentUser = JSON.parse(userInfo);
+            }
+
+            // 初次載入顯示進行中投票（狀態需使用大寫以符合後端 Enum）
+            loadPolls('ACTIVE');
+        };
+
+        // 切換標籤
+        function switchTab(tab) {
+            currentTab = tab;
+            
+            // 更新按鈕樣式
+            document.querySelectorAll('.tab').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+
+            // 載入對應數據
+            if (tab === 'my-votes') {
+                loadMyVotes();
+            } else if (tab === 'ended') {
+                loadPolls('ENDED');
+            } else {
+                loadPolls('ACTIVE');
+            }
+        }
+
+        // 載入投票列表
+        async function loadPolls(status) {
+            try {
+                // 將狀態正規化為大寫，避免傳入小寫造成後端 Enum 解析錯誤
+                const normalizedStatus = status ? String(status).toUpperCase() : null;
+                const url = normalizedStatus 
+                    ? `${API_BASE}/polls?status=${encodeURIComponent(normalizedStatus)}&size=20`
+                    : `${API_BASE}/polls/active`;
+
+                const headers = {};
+                const token = localStorage.getItem('token');
+                if (token) {
+                    headers['Authorization'] = `Bearer ${token}`;
+                }
+
+                const response = await fetch(url, { headers });
+                const result = await response.json();
+
+                if (response.ok && result.success) {
+                    const polls = result.data.content || result.data || [];
+                    displayPolls(polls);
+                } else {
+                    showEmptyState('無法載入投票列表');
+                }
+            } catch (error) {
+                console.error('載入投票失敗:', error);
+                showEmptyState('載入失敗，請重新整理頁面');
+            }
+        }
+
+        // 載入我的投票記錄
+        async function loadMyVotes() {
+            const token = localStorage.getItem('token');
+            if (!token) {
+                showEmptyState('請先登入以查看您的投票記錄');
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE}/polls/my-votes`, {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+
+                const result = await response.json();
+
+                if (response.ok && result.success) {
+                    const votes = result.data || [];
+                    displayMyVotes(votes);
+                } else {
+                    showEmptyState('無法載入投票記錄');
+                }
+            } catch (error) {
+                console.error('載入投票記錄失敗:', error);
+                showEmptyState('載入失敗，請重新整理頁面');
+            }
+        }
+
+        // 顯示投票列表
+        function displayPolls(polls) {
+            const container = document.getElementById('pollsList');
+
+            if (!polls || polls.length === 0) {
+                showEmptyState(currentTab === 'ended' ? '目前沒有已結束的投票' : '目前沒有進行中的投票');
+                return;
+            }
+
+            // 如果是「進行中」標籤,過濾掉已投票的項目
+            let filteredPolls = polls;
+            if (currentTab === 'active') {
+                filteredPolls = polls.filter(poll => !poll.hasVoted);
+            }
+
+            if (filteredPolls.length === 0) {
+                showEmptyState(currentTab === 'active' ? '沒有待投的投票' : '目前沒有已結束的投票');
+                return;
+            }
+
+            const html = filteredPolls.map(poll => `
+                <div class="poll-item">
+                    <div class="poll-header">
+                        <div>
+                            <span class="poll-type">${poll.typeDisplayName || poll.type}</span>
+                            ${poll.hasVoted ? '<span class="voted-badge">已投票</span>' : ''}
+                        </div>
+                        <span class="status-badge status-${poll.status}">${poll.statusDisplayName || poll.status}</span>
+                    </div>
+                    
+                    <div class="poll-title">${poll.title}</div>
+                    <div class="poll-description">${poll.description || '無說明'}</div>
+                    
+                    <div class="poll-meta">
+                        <span>📅 ${formatDate(poll.startDate)} - ${formatDate(poll.endDate)}</span>
+                        <span>👥 ${poll.currentParticipants || 0} / ${poll.maxParticipants || '無限制'}</span>
+                    </div>
+                    
+                    ${poll.progressPercentage !== undefined ? `
+                        <div class="progress-container">
+                            <div class="progress-bar" style="width: ${poll.progressPercentage}%"></div>
+                        </div>
+                        <div style="text-align: right; font-size: 12px; color: #999; margin-top: 5px;">
+                            參與率：${poll.progressPercentage.toFixed(1)}%
+                        </div>
+                    ` : ''}
+                    
+                    <div style="display: flex; gap: 10px; margin-top: 15px;">
+                        ${poll.status === 'ACTIVE' && !poll.hasVoted ? 
+                            `<button class="btn-vote" onclick="openVoteModal(${poll.pollId})">立即投票</button>` :
+                            `<button class="btn-vote" disabled>${poll.hasVoted ? '已投票' : '投票已結束'}</button>`
+                        }
+                        <button class="btn-results" onclick="showResults(${poll.pollId})">查看結果</button>
+                    </div>
+                </div>
+            `).join('');
+
+            container.innerHTML = html;
+        }
+
+        // 顯示我的投票記錄
+        function displayMyVotes(votes) {
+            const container = document.getElementById('pollsList');
+
+            if (!votes || votes.length === 0) {
+                showEmptyState('您還沒有參與任何投票');
+                return;
+            }
+
+            // 根據 VoteResponse DTO 顯示已投票的項目
+            const html = votes.map(vote => {
+                const poll = vote.poll || {};
+                const selectedOption = vote.selectedOption || {};
+                const pollId = poll.pollId || vote.pollId;
+                
+                return `
+                    <div class="poll-item">
+                        <div class="poll-header">
+                            <div>
+                                <span class="poll-type">${poll.typeDisplayName || poll.type || '投票'}</span>
+                                <span class="voted-badge">已投票</span>
+                            </div>
+                            <span class="status-badge status-${poll.status || 'ACTIVE'}">${poll.statusDisplayName || poll.status || '進行中'}</span>
+                        </div>
+                        
+                        <div class="poll-title">${poll.title || '投票標題'}</div>
+                        <div class="poll-description">${poll.description || '無說明'}</div>
+                        
+                        <div class="poll-meta">
+                            <span>📅 投票時間：${formatDate(vote.createdAt)}</span>
+                            <span>✅ 您的選擇：${selectedOption.optionText || '查看詳情'}</span>
+                        </div>
+                        
+                        ${poll.startDate && poll.endDate ? `
+                            <div class="poll-meta" style="margin-top: 5px;">
+                                <span>⏰ ${formatDate(poll.startDate)} - ${formatDate(poll.endDate)}</span>
+                            </div>
+                        ` : ''}
+                        
+                        <div style="display: flex; gap: 10px; margin-top: 15px;">
+                            <button class="btn-results" onclick="showResults(${pollId})">查看結果</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            container.innerHTML = html;
+        }
+
+        // 打開投票 Modal
+        async function openVoteModal(pollId) {
+            try {
+                const token = localStorage.getItem('token');
+                const headers = token ? { 'Authorization': `Bearer ${token}` } : {};
+
+                const response = await fetch(`${API_BASE}/polls/${pollId}`, { headers });
+                const result = await response.json();
+
+                if (response.ok && result.success) {
+                    currentPoll = result.data;
+                    document.getElementById('modalTitle').textContent = currentPoll.title;
+                    
+                    const optionsHtml = currentPoll.options.map(option => `
+                        <div class="option-item" onclick="selectOption(${option.optionId})">
+                            <div class="option-content">
+                                <input type="radio" name="pollOption" value="${option.optionId}" id="option-${option.optionId}">
+                                <label for="option-${option.optionId}">
+                                    <div class="option-text">${option.optionText}</div>
+                                    ${option.optionDescription ? `<div class="option-desc">${option.optionDescription}</div>` : ''}
+                                </label>
+                            </div>
+                        </div>
+                    `).join('');
+
+                    document.getElementById('modalBody').innerHTML = `
+                        <div style="margin-bottom: 20px; padding: 15px; background: #f8f9fa; border-radius: 8px;">
+                            <p style="color: #666; font-size: 14px;">${currentPoll.description || ''}</p>
+                        </div>
+                        ${optionsHtml}
+                        <button class="btn-vote" onclick="submitVote()" style="margin-top: 20px;">確認投票</button>
+                    `;
+
+                    document.getElementById('voteModal').style.display = 'block';
+                } else {
+                    alert('無法載入投票詳情');
+                }
+            } catch (error) {
+                console.error('載入投票詳情失敗:', error);
+                alert('系統錯誤，請稍後再試');
+            }
+        }
+
+        // 選擇選項
+        function selectOption(optionId) {
+            document.querySelectorAll('.option-item').forEach(item => {
+                item.classList.remove('selected');
+            });
+            event.currentTarget.classList.add('selected');
+            document.getElementById(`option-${optionId}`).checked = true;
+        }
+
+        // 提交投票
+        async function submitVote() {
+            const selectedOption = document.querySelector('input[name="pollOption"]:checked');
+            
+            if (!selectedOption) {
+                showAlert('請選擇一個選項', 'error');
+                return;
+            }
+
+            try {
+                const token = localStorage.getItem('token');
+                const headers = {
+                    'Content-Type': 'application/json'
+                };
+                if (token) {
+                    headers['Authorization'] = `Bearer ${token}`;
+                }
+
+                const response = await fetch(`${API_BASE}/polls/vote`, {
+                    method: 'POST',
+                    headers: headers,
+                    body: JSON.stringify({
+                        pollId: currentPoll.pollId,
+                        optionId: parseInt(selectedOption.value)
+                    })
+                });
+
+                const result = await response.json();
+
+                if (response.ok && result.success) {
+                    showAlert('投票成功！', 'success');
+                    setTimeout(() => {
+                        closeVoteModal();
+                        loadPolls(currentTab === 'ended' ? 'ENDED' : 'ACTIVE');
+                    }, 1500);
+                } else {
+                    showAlert(result.message || '投票失敗', 'error');
+                }
+            } catch (error) {
+                console.error('投票失敗:', error);
+                showAlert('系統錯誤，請稍後再試', 'error');
+            }
+        }
+
+        // 顯示結果
+        async function showResults(pollId) {
+            try {
+                const response = await fetch(`${API_BASE}/polls/${pollId}/results`);
+                const result = await response.json();
+
+                if (response.ok && result.success) {
+                    const poll = result.data;
+                    document.getElementById('resultsModalTitle').textContent = poll.title + ' - 投票結果';
+                    
+                    const optionsHtml = poll.options
+                        .sort((a, b) => (b.voteCount || 0) - (a.voteCount || 0))
+                        .map((option, index) => `
+                            <div class="option-item" style="cursor: default;">
+                                <div class="option-content">
+                                    <div style="flex: 1;">
+                                        <div class="option-text">
+                                            ${index === 0 ? '🏆 ' : ''}${option.optionText}
+                                        </div>
+                                        ${option.optionDescription ? `<div class="option-desc">${option.optionDescription}</div>` : ''}
+                                        <div class="progress-container" style="margin-top: 10px;">
+                                            <div class="progress-bar" style="width: ${option.votePercentage || 0}%"></div>
+                                        </div>
+                                    </div>
+                                    <div class="option-votes">
+                                        <div>${option.voteCount || 0} 票</div>
+                                        <div style="font-size: 12px; color: #999;">${(option.votePercentage || 0).toFixed(1)}%</div>
+                                    </div>
+                                </div>
+                            </div>
+                        `).join('');
+
+                    document.getElementById('resultsModalBody').innerHTML = `
+                        <div style="margin-bottom: 20px; padding: 15px; background: #f8f9fa; border-radius: 8px;">
+                            <p style="color: #666; font-size: 14px;">
+                                總投票數：<strong>${poll.totalVotes || 0}</strong> 票
+                            </p>
+                        </div>
+                        ${optionsHtml}
+                    `;
+
+                    document.getElementById('resultsModal').style.display = 'block';
+                } else {
+                    alert('無法載入投票結果');
+                }
+            } catch (error) {
+                console.error('載入投票結果失敗:', error);
+                alert('系統錯誤，請稍後再試');
+            }
+        }
+
+        // 關閉 Modal
+        function closeVoteModal() {
+            document.getElementById('voteModal').style.display = 'none';
+            document.getElementById('alertBox').style.display = 'none';
+        }
+
+        function closeResultsModal() {
+            document.getElementById('resultsModal').style.display = 'none';
+        }
+
+        // 顯示空狀態
+        function showEmptyState(message) {
+            document.getElementById('pollsList').innerHTML = `
+                <div class="empty-state">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
+                    </svg>
+                    <p>${message}</p>
+                </div>
+            `;
+        }
+
+        // 顯示提示訊息
+        function showAlert(message, type) {
+            const alertBox = document.getElementById('alertBox');
+            alertBox.textContent = message;
+            alertBox.className = `alert alert-${type}`;
+            alertBox.style.display = 'block';
+
+            setTimeout(() => {
+                alertBox.style.display = 'none';
+            }, 5000);
+        }
+
+        // 格式化日期
+        function formatDate(dateString) {
+            if (!dateString) return '';
+            const date = new Date(dateString);
+            return date.toLocaleDateString('zh-TW', {
+                month: '2-digit',
+                day: '2-digit'
+            });
+        }
+
+        // 點擊 Modal 外部關閉
+        window.onclick = function(event) {
+            if (event.target.className === 'modal') {
+                event.target.style.display = 'none';
+            }
+        }
+    </script>
+</body>
+</html>

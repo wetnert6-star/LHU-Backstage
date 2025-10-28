@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>報修系統管理頁面</title>
+    <style>
+        body {
+            font-family: 'Microsoft JhengHei', Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .header {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #007bff;
+        }
+        .login-section {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+        .login-form {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .login-form input {
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        .login-form button {
+            padding: 8px 16px;
+            background: #007bff;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        .login-form button:hover {
+            background: #0056b3;
+        }
+        .status {
+            margin: 10px 0;
+            padding: 10px;
+            border-radius: 4px;
+        }
+        .status.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .status.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .tabs {
+            display: flex;
+            margin-bottom: 20px;
+            border-bottom: 1px solid #ddd;
+        }
+        .tab {
+            padding: 10px 20px;
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            transition: all 0.3s;
+        }
+        .tab.active {
+            border-bottom-color: #007bff;
+            color: #007bff;
+            font-weight: bold;
+        }
+        .tab:hover {
+            background: #f8f9fa;
+        }
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        .repair-list {
+            margin-top: 20px;
+        }
+        .repair-item {
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            padding: 15px;
+            margin-bottom: 10px;
+            background: white;
+        }
+        .repair-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        .repair-id {
+            font-weight: bold;
+            color: #007bff;
+        }
+        .repair-status {
+            padding: 4px 8px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        .status-pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+        .status-in_progress {
+            background: #cce7ff;
+            color: #004085;
+        }
+        .status-completed {
+            background: #d4edda;
+            color: #155724;
+        }
+        .repair-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 10px;
+            margin-top: 10px;
+        }
+        .detail-item {
+            padding: 8px;
+            background: #f8f9fa;
+            border-radius: 4px;
+        }
+        .detail-label {
+            font-weight: bold;
+            color: #666;
+            font-size: 12px;
+        }
+        .detail-value {
+            margin-top: 4px;
+        }
+        .actions {
+            margin-top: 15px;
+            display: flex;
+            gap: 10px;
+        }
+        .btn {
+            padding: 6px 12px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+        .btn-primary {
+            background: #007bff;
+            color: white;
+        }
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+        .btn-warning {
+            background: #ffc107;
+            color: #212529;
+        }
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+        }
+        .stat-number {
+            font-size: 32px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        .stat-label {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔧 報修系統管理頁面</h1>
+            <p>VPN 環境 - 後端資料管理介面</p>
+        </div>
+
+        <!-- 登入區域 -->
+        <div class="login-section">
+            <h3>🔐 登入系統</h3>
+            <div class="login-form">
+                <input type="text" id="username" placeholder="使用者名稱" value="admin">
+                <input type="password" id="password" placeholder="密碼" value="admin123">
+                <button onclick="login()">登入</button>
+                <button onclick="logout()">登出</button>
+                <a href="api-docs.html" target="_blank" style="background: #28a745; color: white; padding: 8px 16px; border-radius: 4px; text-decoration: none; margin-left: 10px; display: inline-block;">📋 API 文檔</a>
+            </div>
+            <div id="loginStatus"></div>
+        </div>
+
+        <!-- 統計資訊 -->
+        <div class="stats" id="stats" style="display: none;">
+            <div class="stat-card">
+                <div class="stat-number" id="totalRepairs">0</div>
+                <div class="stat-label">總報修單數</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="pendingRepairs">0</div>
+                <div class="stat-label">待處理</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="todayRepairs">0</div>
+                <div class="stat-label">今日報修</div>
+            </div>
+        </div>
+
+        <!-- 功能標籤 -->
+        <div class="tabs">
+            <div class="tab active" onclick="switchTab('repairs')">📋 所有報修單</div>
+            <div class="tab" onclick="switchTab('pending')">⏳ 待處理</div>
+            <div class="tab" onclick="switchTab('today')">📅 今日報修</div>
+            <div class="tab" onclick="switchTab('create')">➕ 新增報修</div>
+        </div>
+
+        <!-- 報修單列表 -->
+        <div id="repairs" class="tab-content active">
+            <div class="loading">請先登入以查看報修資料</div>
+        </div>
+
+        <!-- 待處理報修單 -->
+        <div id="pending" class="tab-content">
+            <div class="loading">載入中...</div>
+        </div>
+
+        <!-- 今日報修單 -->
+        <div id="today" class="tab-content">
+            <div class="loading">載入中...</div>
+        </div>
+
+        <!-- 新增報修單 -->
+        <div id="create" class="tab-content">
+            <h3>新增報修單</h3>
+            <form onsubmit="createRepair(event)" style="max-width: 500px;">
+                <div style="margin-bottom: 15px;">
+                    <label>報修類別 *</label>
+                    <input type="text" id="category" required placeholder="如：電腦設備" style="width: 100%; padding: 8px; margin-top: 5px;">
+                </div>
+                <div style="margin-bottom: 15px;">
+                    <label>報修地點 *</label>
+                    <input type="text" id="location" required placeholder="如：資訊中心301室" style="width: 100%; padding: 8px; margin-top: 5px;">
+                </div>
+                <div style="margin-bottom: 15px;">
+                    <label>問題描述 *</label>
+                    <textarea id="description" required placeholder="詳細描述問題" style="width: 100%; padding: 8px; margin-top: 5px; height: 80px;"></textarea>
+                </div>
+                <div style="margin-bottom: 15px;">
+                    <label>聯絡方式 *</label>
+                    <input type="text" id="contactInfo" required placeholder="姓名, 分機, email" style="width: 100%; padding: 8px; margin-top: 5px;">
+                </div>
+                <div style="margin-bottom: 15px;">
+                    <label>圖片網址</label>
+                    <input type="text" id="images" placeholder="圖片 URL (可選)" style="width: 100%; padding: 8px; margin-top: 5px;">
+                </div>
+                <button type="submit" class="btn btn-primary" style="padding: 10px 20px;">建立報修單</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://26.31.170.125:8087/api';
+        let currentToken = null;
+        let currentTab = 'repairs';
+
+        // 登入功能
+        async function login() {
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            
+            try {
+                const response = await fetch(`${API_BASE}/auth/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    currentToken = data.data.token;
+                    showStatus(`✅ 登入成功！歡迎 ${data.data.userInfo.username} (${data.data.userInfo.role})`, 'success');
+                    document.getElementById('stats').style.display = 'grid';
+                    loadData();
+                } else {
+                    showStatus(`❌ 登入失敗：${data.message}`, 'error');
+                }
+            } catch (error) {
+                showStatus(`❌ 連線錯誤：${error.message}`, 'error');
+            }
+        }
+
+        // 登出功能
+        function logout() {
+            currentToken = null;
+            showStatus('已登出', 'success');
+            document.getElementById('stats').style.display = 'none';
+            document.getElementById('repairs').innerHTML = '<div class="loading">請先登入以查看報修資料</div>';
+        }
+
+        // 顯示狀態訊息
+        function showStatus(message, type) {
+            const statusDiv = document.getElementById('loginStatus');
+            statusDiv.className = `status ${type}`;
+            statusDiv.textContent = message;
+        }
+
+        // 切換標籤
+        function switchTab(tabName) {
+            // 更新標籤樣式
+            document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+            document.querySelector(`[onclick="switchTab('${tabName}')"]`).classList.add('active');
+            
+            // 更新內容
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            document.getElementById(tabName).classList.add('active');
+            
+            currentTab = tabName;
+            
+            // 載入資料
+            if (currentToken && tabName !== 'create') {
+                loadTabData(tabName);
+            }
+        }
+
+        // 載入資料
+        async function loadData() {
+            if (!currentToken) return;
+            
+            try {
+                // 載入統計資料
+                const allRepairs = await fetchAPI('/repairs');
+                const pendingRepairs = await fetchAPI('/repairs/status/pending');
+                const todayRepairs = await fetchAPI('/repairs/today');
+                
+                document.getElementById('totalRepairs').textContent = allRepairs.data.length || 0;
+                document.getElementById('pendingRepairs').textContent = pendingRepairs.data.length || 0;
+                document.getElementById('todayRepairs').textContent = todayRepairs.data.length || 0;
+                
+                // 載入當前標籤的資料
+                loadTabData(currentTab);
+                
+            } catch (error) {
+                showStatus(`載入資料失敗：${error.message}`, 'error');
+            }
+        }
+
+        // 載入標籤資料
+        async function loadTabData(tabName) {
+            if (!currentToken) return;
+            
+            let endpoint = '';
+            switch (tabName) {
+                case 'repairs':
+                    endpoint = '/repairs';
+                    break;
+                case 'pending':
+                    endpoint = '/repairs/status/pending';
+                    break;
+                case 'today':
+                    endpoint = '/repairs/today';
+                    break;
+                default:
+                    return;
+            }
+            
+            try {
+                const response = await fetchAPI(endpoint);
+                displayRepairs(response.data, tabName);
+            } catch (error) {
+                document.getElementById(tabName).innerHTML = `<div class="loading">載入失敗：${error.message}</div>`;
+            }
+        }
+
+        // API 請求函式
+        async function fetchAPI(endpoint, options = {}) {
+            const response = await fetch(`${API_BASE}${endpoint}`, {
+                headers: {
+                    'Authorization': currentToken ? `Bearer ${currentToken}` : '',
+                    'Content-Type': 'application/json',
+                    ...options.headers
+                },
+                ...options
+            });
+            
+            if (!response.ok) {
+                throw new Error(`HTTP ${response.status}`);
+            }
+            
+            return await response.json();
+        }
+
+        // 顯示報修單列表
+        function displayRepairs(repairs, containerId) {
+            const container = document.getElementById(containerId);
+            
+            if (!repairs || repairs.length === 0) {
+                container.innerHTML = '<div class="loading">目前沒有報修資料</div>';
+                return;
+            }
+            
+            const html = repairs.map(repair => `
+                <div class="repair-item">
+                    <div class="repair-header">
+                        <span class="repair-id">報修單 #${repair.repairId}</span>
+                        <span class="repair-status status-${repair.status.toLowerCase()}">${repair.statusDisplayName}</span>
+                    </div>
+                    <div class="repair-details">
+                        <div class="detail-item">
+                            <div class="detail-label">類別</div>
+                            <div class="detail-value">${repair.category || '未指定'}</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">地點</div>
+                            <div class="detail-value">${repair.location || '未指定'}</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">報修時間</div>
+                            <div class="detail-value">${new Date(repair.timestamp).toLocaleString('zh-TW')}</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">聯絡方式</div>
+                            <div class="detail-value">${repair.contactInfo || '未提供'}</div>
+                        </div>
+                    </div>
+                    <div class="detail-item" style="margin-top: 10px;">
+                        <div class="detail-label">問題描述</div>
+                        <div class="detail-value">${repair.description || '無描述'}</div>
+                    </div>
+                    <div class="actions">
+                        ${repair.status === 'PENDING' ? '<button class="btn btn-primary" onclick="updateStatus(' + repair.repairId + ', \'IN_PROGRESS\')">開始處理</button>' : ''}
+                        ${repair.status === 'IN_PROGRESS' ? '<button class="btn btn-success" onclick="updateStatus(' + repair.repairId + ', \'COMPLETED\')">完成</button>' : ''}
+                        <button class="btn btn-warning" onclick="viewDetails(' + repair.repairId + ')">詳細</button>
+                    </div>
+                </div>
+            `).join('');
+            
+            container.innerHTML = html;
+        }
+
+        // 更新報修單狀態
+        async function updateStatus(repairId, newStatus) {
+            try {
+                await fetchAPI(`/repairs/${repairId}/status?status=${newStatus}`, { method: 'PUT' });
+                showStatus('狀態更新成功！', 'success');
+                loadData(); // 重新載入資料
+            } catch (error) {
+                showStatus(`更新失敗：${error.message}`, 'error');
+            }
+        }
+
+        // 查看詳細資訊
+        async function viewDetails(repairId) {
+            try {
+                const response = await fetchAPI(`/repairs/${repairId}`);
+                const repair = response.data;
+                alert(`報修單詳細資訊：\n\nID: ${repair.repairId}\n類別: ${repair.category}\n地點: ${repair.location}\n描述: ${repair.description}\n聯絡: ${repair.contactInfo}\n狀態: ${repair.statusDisplayName}\n建立時間: ${new Date(repair.createdAt).toLocaleString('zh-TW')}`);
+            } catch (error) {
+                showStatus(`載入詳細資訊失敗：${error.message}`, 'error');
+            }
+        }
+
+        // 建立新報修單
+        async function createRepair(event) {
+            event.preventDefault();
+            
+            const repairData = {
+                category: document.getElementById('category').value,
+                location: document.getElementById('location').value,
+                description: document.getElementById('description').value,
+                contactInfo: document.getElementById('contactInfo').value,
+                images: document.getElementById('images').value ? [document.getElementById('images').value] : [],
+                timestamp: new Date().toISOString()
+            };
+            
+            try {
+                const response = await fetchAPI('/repairs', {
+                    method: 'POST',
+                    body: JSON.stringify(repairData)
+                });
+                
+                showStatus(`✅ 報修單建立成功！ID: ${response.data.repairId}`, 'success');
+                
+                // 清空表單
+                document.getElementById('category').value = '';
+                document.getElementById('location').value = '';
+                document.getElementById('description').value = '';
+                document.getElementById('contactInfo').value = '';
+                document.getElementById('images').value = '';
+                
+                // 切換到報修單列表
+                switchTab('repairs');
+                loadData();
+                
+            } catch (error) {
+                showStatus(`建立失敗：${error.message}`, 'error');
+            }
+        }
+
+        // 頁面載入時的初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            // 可以在這裡添加自動登入邏輯或其他初始化代碼
+        });
+    </script>
+</body>
+</html>

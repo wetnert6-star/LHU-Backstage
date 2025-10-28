@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>管理端 - 使用者活動查詢</title>
+  <style>
+    body{font-family:'Microsoft JhengHei',Arial,sans-serif;background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);margin:0;padding:20px}
+    .container{max-width:1200px;margin:0 auto}
+    .card{background:#fff;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.15);padding:20px;margin-bottom:16px}
+    .row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+    .row-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}
+    .title{font-size:22px;color:#333;margin-bottom:10px}
+    .muted{color:#888;font-size:12px}
+    .input{width:100%;padding:10px;border:2px solid #e0e0e0;border-radius:8px}
+    .btn{padding:10px 16px;border:none;border-radius:8px;background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);color:#fff;font-weight:600;cursor:pointer}
+    .badge{display:inline-block;padding:4px 10px;border-radius:999px;font-size:12px}
+    .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+    .item{border:1px solid #eee;border-radius:10px;padding:12px}
+    .section-title{display:flex;align-items:center;justify-content:space-between}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="card">
+      <div class="section-title">
+        <h2 class="title">🔎 使用者活動查詢</h2>
+        <a href="/lhu/admin-dashboard.html" class="btn" style="background:#fff;color:#667eea;border:2px solid #667eea">返回儀表板</a>
+      </div>
+      <div class="row">
+        <div>
+          <label>使用者ID</label>
+          <input id="userId" class="input" placeholder="例如：1" />
+        </div>
+        <div>
+          <label>每個區塊筆數上限</label>
+          <input id="limit" type="number" class="input" value="20" />
+        </div>
+      </div>
+      <div style="margin-top:12px">
+        <button class="btn" onclick="query()">查詢</button>
+      </div>
+    </div>
+
+    <div id="result" style="display:none">
+      <div class="card">
+        <div class="title">👤 基本資料</div>
+        <div class="row">
+          <div>
+            <div><b>ID：</b><span id="u-id"></span></div>
+            <div><b>姓名：</b><span id="u-name"></span></div>
+            <div><b>Email：</b><span id="u-email"></span></div>
+            <div><b>角色：</b><span id="u-role"></span></div>
+          </div>
+          <div>
+            <div><b>學號：</b><span id="u-stu"></span></div>
+            <div><b>系所：</b><span id="u-dept"></span></div>
+            <div><b>年級：</b><span id="u-grade"></span></div>
+            <div><b>建立時間：</b><span id="u-created"></span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="row-3">
+          <div class="item"><b>貼文數</b><div id="s-posts" class="title"></div></div>
+          <div class="item"><b>回覆數</b><div id="s-replies" class="title"></div></div>
+          <div class="item"><b>按讚數</b><div id="s-likes" class="title"></div></div>
+          <div class="item"><b>投票次數</b><div id="s-votes" class="title"></div></div>
+          <div class="item"><b>報修單</b><div id="s-repairs" class="title"></div></div>
+          <div class="item"><b>市集商品</b><div id="s-items" class="title"></div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-title"><div class="title">📝 貼文</div></div>
+        <div id="list-posts" class="grid"></div>
+      </div>
+      
+      <div class="card">
+        <div class="section-title"><div class="title">💬 回覆</div></div>
+        <div id="list-replies" class="grid"></div>
+      </div>
+      
+      <div class="card">
+        <div class="section-title"><div class="title">❤️ 按讚</div></div>
+        <div id="list-likes" class="grid"></div>
+      </div>
+
+      <div class="card">
+        <div class="section-title"><div class="title">🗳️ 投票</div></div>
+        <div id="list-votes" class="grid"></div>
+      </div>
+
+      <div class="card">
+        <div class="section-title"><div class="title">🛠️ 報修</div></div>
+        <div id="list-repairs" class="grid"></div>
+      </div>
+
+      <div class="card">
+        <div class="section-title"><div class="title">🛍️ 市集商品</div></div>
+        <div id="list-items" class="grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API_BASE = window.location.origin + '/lhu/api';
+
+    function fmt(d){ if(!d) return ''; return new Date(d).toLocaleString('zh-TW'); }
+    function esc(t){ const div=document.createElement('div'); div.textContent=t||''; return div.innerHTML; }
+
+    // 頁面載入時檢查 URL 參數
+    window.addEventListener('DOMContentLoaded', () => {
+      const params = new URLSearchParams(window.location.search);
+      const userId = params.get('userId');
+      if (userId) {
+        document.getElementById('userId').value = userId;
+        query(); // 自動執行查詢
+      }
+    });
+
+    async function query(){
+      const userId = document.getElementById('userId').value.trim();
+      const limit = document.getElementById('limit').value || 20;
+      if(!userId){ alert('請輸入使用者ID'); return; }
+      const token = localStorage.getItem('token');
+      const res = await fetch(`${API_BASE}/admin/users/${userId}/activity?limit=${limit}`,{ headers:{ 'Authorization': `Bearer ${token}` }});
+      const json = await res.json();
+      if(!res.ok || !json.success){ alert(json.message||'查詢失敗'); return; }
+      const data = json.data;
+      document.getElementById('result').style.display='block';
+      const u=data.user; 
+      document.getElementById('u-id').textContent=u.id; 
+      document.getElementById('u-name').textContent=u.username; 
+      document.getElementById('u-email').textContent=u.email; 
+      document.getElementById('u-role').textContent=u.role; 
+      document.getElementById('u-stu').textContent=u.studentId||''; 
+      document.getElementById('u-dept').textContent=u.department||''; 
+      document.getElementById('u-grade').textContent=u.grade||''; 
+      document.getElementById('u-created').textContent=fmt(u.createdAt);
+      
+      const s=data.stats; 
+      document.getElementById('s-posts').textContent=s.postCount; 
+      document.getElementById('s-replies').textContent=s.replyCount; 
+      document.getElementById('s-likes').textContent=s.likeCount; 
+      document.getElementById('s-votes').textContent=s.voteCount; 
+      document.getElementById('s-repairs').textContent=s.repairCount; 
+      document.getElementById('s-items').textContent=s.marketItemCount;
+
+      document.getElementById('list-posts').innerHTML = (data.posts||[]).map(p=>`<div class='item'><div><b>#${p.postId}</b></div><div>${esc(p.content)}</div><div class='muted'>${fmt(p.createTime)}｜👍${p.likeCount||0}｜💬${p.replyCount||0}</div></div>`).join('');
+      document.getElementById('list-replies').innerHTML = (data.replies||[]).map(r=>`<div class='item'><div><b>Post #${r.postId}</b></div><div>${esc(r.content)}</div><div class='muted'>${fmt(r.createTime)}</div></div>`).join('');
+      document.getElementById('list-likes').innerHTML = (data.likes||[]).map(l=>`<div class='item'><div><b>Post #${l.postId}</b></div><div class='muted'>${fmt(l.createTime)}</div></div>`).join('');
+      document.getElementById('list-votes').innerHTML = (data.votes||[]).map(v=>`<div class='item'><div><b>Poll #${v.pollId}</b></div><div>Option #${v.optionId}</div><div class='muted'>${fmt(v.createdAt)}</div></div>`).join('');
+      document.getElementById('list-repairs').innerHTML = (data.repairs||[]).map(r=>`<div class='item'><div><b>#${r.repairId}</b>｜${r.category}｜${r.status}</div><div>${esc(r.location)}</div><div class='muted'>${fmt(r.createdAt)}</div></div>`).join('');
+      document.getElementById('list-items').innerHTML = (data.marketItems||[]).map(m=>`<div class='item'><div><b>#${m.itemId}</b>｜${esc(m.itemName)}</div><div>NT$ ${m.itemPrice||0}</div><div class='muted'>${fmt(m.createTime)}</div></div>`).join('');
+    }
+  </script>
+</body>
+</html>

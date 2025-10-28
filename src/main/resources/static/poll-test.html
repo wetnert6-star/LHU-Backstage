@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>投票 API 測試頁面</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        input, textarea, select {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+        button {
+            background-color: #007bff;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-right: 10px;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        .success {
+            color: green;
+            background-color: #d4edda;
+            padding: 10px;
+            border-radius: 4px;
+            margin: 10px 0;
+        }
+        .error {
+            color: red;
+            background-color: #f8d7da;
+            padding: 10px;
+            border-radius: 4px;
+            margin: 10px 0;
+        }
+        .response {
+            background-color: #f8f9fa;
+            padding: 15px;
+            border-radius: 4px;
+            margin: 10px 0;
+            white-space: pre-wrap;
+            font-family: monospace;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🗳️ 投票 API 測試頁面</h1>
+        
+        <!-- 登入區域 -->
+        <div class="form-group">
+            <h3>1. 管理員登入</h3>
+            <button onclick="adminLogin()">登入管理員</button>
+            <div id="loginResult"></div>
+        </div>
+
+        <!-- 創建投票區域 -->
+        <div class="form-group">
+            <h3>2. 創建投票</h3>
+            
+            <div class="form-group">
+                <label for="title">投票標題:</label>
+                <input type="text" id="title" value="測試投票標題">
+            </div>
+            
+            <div class="form-group">
+                <label for="description">投票描述:</label>
+                <textarea id="description">這是一個測試投票的描述</textarea>
+            </div>
+            
+            <div class="form-group">
+                <label for="type">投票類型:</label>
+                <select id="type">
+                    <option value="GENERAL">一般投票</option>
+                    <option value="SINGLE_CHOICE">單選投票</option>
+                    <option value="MULTIPLE_CHOICE">多選投票</option>
+                    <option value="STUDENT_PRESIDENT">學生會長選舉</option>
+                    <option value="FOOD_RATING">校園美食評選</option>
+                    <option value="ACTIVITY_SURVEY">社團活動調查</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="startDate">開始時間:</label>
+                <input type="datetime-local" id="startDate" value="2025-08-12T09:00">
+            </div>
+            
+            <div class="form-group">
+                <label for="endDate">結束時間:</label>
+                <input type="datetime-local" id="endDate" value="2025-08-19T17:00">
+            </div>
+            
+            <div class="form-group">
+                <label for="maxParticipants">最大參與人數:</label>
+                <input type="number" id="maxParticipants" value="100">
+            </div>
+            
+            <div class="form-group">
+                <label>
+                    <input type="checkbox" id="allowMultipleVotes"> 允許多重投票
+                </label>
+            </div>
+            
+            <div class="form-group">
+                <label>
+                    <input type="checkbox" id="requireLogin" checked> 需要登入
+                </label>
+            </div>
+            
+            <div class="form-group">
+                <label for="option1">選項 1:</label>
+                <input type="text" id="option1" value="選項一">
+            </div>
+            
+            <div class="form-group">
+                <label for="option2">選項 2:</label>
+                <input type="text" id="option2" value="選項二">
+            </div>
+            
+            <button onclick="createPoll()">創建投票</button>
+            <button onclick="getPollList()">查看投票列表</button>
+        </div>
+
+        <!-- 結果顯示區域 -->
+        <div id="result"></div>
+    </div>
+
+    <script>
+        const API_BASE_URL = 'http://26.31.170.125:8087/api';
+        let authToken = null;
+
+        // 顯示結果的函數
+        function showResult(message, type = 'info') {
+            const resultDiv = document.getElementById('result');
+            const className = type === 'error' ? 'error' : (type === 'success' ? 'success' : 'response');
+            resultDiv.innerHTML = `<div class="${className}">${message}</div>`;
+        }
+
+        // 管理員登入
+        async function adminLogin() {
+            const loginDiv = document.getElementById('loginResult');
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/auth/login`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        username: 'admin',
+                        password: 'admin123'
+                    })
+                });
+
+                const result = await response.json();
+                
+                if (response.ok && result.success) {
+                    authToken = result.data.token;
+                    loginDiv.innerHTML = '<div class="success">✅ 登入成功！</div>';
+                    console.log('Token:', authToken);
+                } else {
+                    loginDiv.innerHTML = `<div class="error">❌ 登入失敗: ${result.message}</div>`;
+                }
+            } catch (error) {
+                loginDiv.innerHTML = `<div class="error">❌ 登入錯誤: ${error.message}</div>`;
+            }
+        }
+
+        // 格式化日期時間
+        function formatDateTime(dateTimeLocal) {
+            if (!dateTimeLocal) return null;
+            return dateTimeLocal + ':00'; // 添加秒數
+        }
+
+        // 創建投票
+        async function createPoll() {
+            if (!authToken) {
+                showResult('請先登入！', 'error');
+                return;
+            }
+
+            const pollData = {
+                title: document.getElementById('title').value,
+                description: document.getElementById('description').value,
+                type: document.getElementById('type').value,
+                startDate: formatDateTime(document.getElementById('startDate').value),
+                endDate: formatDateTime(document.getElementById('endDate').value),
+                maxParticipants: parseInt(document.getElementById('maxParticipants').value),
+                allowMultipleVotes: document.getElementById('allowMultipleVotes').checked,
+                requireLogin: document.getElementById('requireLogin').checked,
+                options: [
+                    { optionText: document.getElementById('option1').value },
+                    { optionText: document.getElementById('option2').value }
+                ]
+            };
+
+            console.log('發送的投票數據:', pollData);
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/polls`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${authToken}`
+                    },
+                    body: JSON.stringify(pollData)
+                });
+
+                const result = await response.json();
+                
+                console.log('API 回應:', result);
+                
+                if (response.ok && result.success) {
+                    showResult(`✅ 投票創建成功！\n投票ID: ${result.data.pollId}\n${JSON.stringify(result, null, 2)}`, 'success');
+                } else {
+                    showResult(`❌ 創建失敗 (${response.status}): ${result.message || '未知錯誤'}\n${JSON.stringify(result, null, 2)}`, 'error');
+                }
+            } catch (error) {
+                showResult(`❌ 網路錯誤: ${error.message}`, 'error');
+                console.error('詳細錯誤:', error);
+            }
+        }
+
+        // 查看投票列表
+        async function getPollList() {
+            if (!authToken) {
+                showResult('請先登入！', 'error');
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/polls?page=0&size=10`, {
+                    headers: {
+                        'Authorization': `Bearer ${authToken}`
+                    }
+                });
+
+                const result = await response.json();
+                
+                if (response.ok && result.success) {
+                    showResult(`📋 投票列表:\n${JSON.stringify(result, null, 2)}`, 'success');
+                } else {
+                    showResult(`❌ 查詢失敗: ${result.message}`, 'error');
+                }
+            } catch (error) {
+                showResult(`❌ 網路錯誤: ${error.message}`, 'error');
+            }
+        }
+
+        // 頁面載入時自動填入當前時間
+        window.onload = function() {
+            const now = new Date();
+            const tomorrow = new Date(now.getTime() + 24 * 60 * 60 * 1000);
+            const nextWeek = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000);
+            
+            document.getElementById('startDate').value = formatDateTimeLocal(tomorrow);
+            document.getElementById('endDate').value = formatDateTimeLocal(nextWeek);
+        };
+
+        function formatDateTimeLocal(date) {
+            const year = date.getFullYear();
+            const month = String(date.getMonth() + 1).padStart(2, '0');
+            const day = String(date.getDate()).padStart(2, '0');
+            const hours = String(date.getHours()).padStart(2, '0');
+            const minutes = String(date.getMinutes()).padStart(2, '0');
+            
+            return `${year}-${month}-${day}T${hours}:${minutes}`;
+        }
+    </script>
+</body>
+</html>

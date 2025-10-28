@@ -1,0 +1,109 @@
+plugins {
+    id 'java'
+    id 'org.springframework.boot' version '3.3.5'
+    id 'io.spring.dependency-management' version '1.1.6'
+}
+
+group = 'com.example'
+version = '0.0.1-SNAPSHOT'
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(17)
+    }
+}
+
+configurations {
+    compileOnly {
+        extendsFrom annotationProcessor
+    }
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    // ZXing for QR Code
+    implementation 'com.google.zxing:core:3.5.0'
+    implementation 'com.google.zxing:javase:3.5.0'
+    implementation 'org.springframework.boot:spring-boot-starter-web'
+    implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+    implementation 'org.springframework.boot:spring-boot-starter-validation'
+    implementation 'org.springframework.boot:spring-boot-starter-actuator'
+    implementation 'org.springframework.boot:spring-boot-starter-security'
+    implementation 'org.springframework.boot:spring-boot-starter-mail'
+    
+    // Spring Boot DevTools for hot reload
+    developmentOnly 'org.springframework.boot:spring-boot-devtools'
+    
+    // JWT Dependencies
+    implementation 'io.jsonwebtoken:jjwt-api:0.12.3'
+    runtimeOnly 'io.jsonwebtoken:jjwt-impl:0.12.3'
+    runtimeOnly 'io.jsonwebtoken:jjwt-jackson:0.12.3'
+    
+    // Swagger/OpenAPI 3 Dependencies
+    implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:2.2.0'
+    
+    // QR Code Generation Library
+    implementation 'com.google.zxing:core:3.5.2'
+    implementation 'com.google.zxing:javase:3.5.2'
+    
+    // MS SQL Server Driver
+    runtimeOnly 'com.microsoft.sqlserver:mssql-jdbc'
+    
+    // H2 for testing (optional)
+    runtimeOnly 'com.h2database:h2'
+    testRuntimeOnly 'com.h2database:h2'
+    
+    compileOnly 'org.projectlombok:lombok'
+    annotationProcessor 'org.projectlombok:lombok'
+    
+    testImplementation 'org.springframework.boot:spring-boot-starter-test'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+tasks.named('test') {
+    useJUnitPlatform()
+}
+
+// Stage deployment task for Azure
+task bootStageJar() {
+    def env = "Stage"
+    def envDir = new File("${buildDir}/libs/${env}")
+    
+    doLast {
+        // Create Stage directory if it doesn't exist
+        envDir.mkdirs()
+        
+        // Spring Boot generates bootJar, not regular jar
+        def sourceJar = new File("${buildDir}/libs/${project.name}-${version}.jar")
+        def targetJar = new File(envDir, "${project.name}-stage.jar")
+        
+        // Try bootJar first, then regular jar
+        if (!sourceJar.exists()) {
+            sourceJar = new File("${buildDir}/libs/${project.name}-${version}-plain.jar")
+        }
+        
+        if (sourceJar.exists()) {
+            targetJar.bytes = sourceJar.bytes
+            println "✅ Copied JAR to Stage directory: ${targetJar.absolutePath}"
+            println "   Source: ${sourceJar.absolutePath}"
+            println "   Target: ${targetJar.absolutePath}"
+        } else {
+            // List available JARs for debugging
+            def libsDir = new File("${buildDir}/libs")
+            if (libsDir.exists()) {
+                println "Available JARs in ${libsDir.absolutePath}:"
+                libsDir.listFiles().each { file ->
+                    println "   ${file.name}"
+                }
+            }
+            throw new GradleException("Source JAR not found: ${sourceJar.absolutePath}")
+        }
+    }
+    
+    description 'Pack a stage jar for Azure deployment'
+    dependsOn bootJar  // 修正：依賴 bootJar 而不是 jar
+    mustRunAfter build
+}

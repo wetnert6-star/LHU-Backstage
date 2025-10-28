@@ -1,0 +1,3998 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>後台管理系統</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft JhengHei', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* 登入頁面樣式 */
+        .login-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .login-box {
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 400px;
+        }
+
+        .login-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .login-header h1 {
+            color: #333;
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .login-header p {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #333;
+            font-weight: bold;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .captcha-container {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .captcha-input {
+            flex: 1;
+        }
+
+        .captcha-image {
+            width: 120px;
+            height: 40px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* 管理系統主介面 */
+        .admin-container {
+            display: none;
+        }
+
+        .header {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header h1 {
+            color: #333;
+            font-size: 24px;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .user-details {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .btn-logout {
+            background: #dc3545;
+            color: white;
+            padding: 8px 16px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .btn-logout:hover {
+            background: #c82333;
+        }
+
+        /* 側邊欄 */
+        .main-content {
+            display: flex;
+            gap: 20px;
+        }
+
+        .sidebar {
+            width: 250px;
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            height: fit-content;
+        }
+
+        .menu-item {
+            display: block;
+            padding: 12px 16px;
+            margin-bottom: 5px;
+            color: #666;
+            text-decoration: none;
+            border-radius: 6px;
+            transition: all 0.3s;
+        }
+
+        .menu-item:hover,
+        .menu-item.active {
+            background: #667eea;
+            color: white;
+        }
+
+        .menu-item.disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            pointer-events: none;
+        }
+
+        /* 內容區域 */
+        .content {
+            flex: 1;
+            background: white;
+            border-radius: 10px;
+            padding: 30px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .content-header {
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .content-header h2 {
+            color: #333;
+            font-size: 20px;
+        }
+
+        /* 報修管理表格 */
+        .repair-filters {
+            margin-bottom: 20px;
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .filter-group label {
+            font-size: 12px;
+            color: #666;
+            font-weight: bold;
+        }
+
+        .filter-group select,
+        .filter-group input {
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+
+        .btn-filter {
+            background: #28a745;
+            color: white;
+            padding: 8px 16px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            height: fit-content;
+            margin-top: 20px;
+        }
+
+        .btn-filter:hover {
+            background: #218838;
+        }
+
+        .repair-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        .repair-table th,
+        .repair-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+            vertical-align: top;
+        }
+
+        .repair-table th {
+            background: #f8f9fa;
+            font-weight: bold;
+            color: #333;
+            position: sticky;
+            top: 0;
+        }
+
+        /* 調整欄位寬度 */
+        .repair-table th:nth-child(1), .repair-table td:nth-child(1) { width: 15%; } /* 報修者(學號) */
+        .repair-table th:nth-child(2), .repair-table td:nth-child(2) { width: 10%; } /* 分類 */
+        .repair-table th:nth-child(3), .repair-table td:nth-child(3) { width: 15%; } /* 定義 */
+        .repair-table th:nth-child(4), .repair-table td:nth-child(4) { width: 25%; } /* 描述 */
+        .repair-table th:nth-child(5), .repair-table td:nth-child(5) { width: 10%; } /* 狀態 */
+        .repair-table th:nth-child(6), .repair-table td:nth-child(6) { width: 15%; } /* 建立時間 */
+        .repair-table th:nth-child(7), .repair-table td:nth-child(7) { width: 10%; } /* 操作 */
+
+        .repair-table tr:hover {
+            background: #f8f9fa;
+        }
+
+        .status-badge {
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .status-pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status-processing {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+
+        .status-completed {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-cancelled {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 5px;
+            justify-content: center;
+        }
+
+        .btn-action {
+            padding: 6px 10px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+            min-width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn-view {
+            background: #17a2b8;
+            color: white;
+        }
+
+        .btn-view:hover {
+            background: #138496;
+            transform: scale(1.1);
+        }
+
+        .btn-edit {
+            background: #ffc107;
+            color: #212529;
+        }
+
+        .btn-edit:hover {
+            background: #e0a800;
+            transform: scale(1.1);
+        }
+
+        .btn-delete {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn-delete:hover {
+            background: #c82333;
+            transform: scale(1.1);
+        }
+
+        /* 載入和訊息樣式 */
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .error-message {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 10px;
+            border-radius: 4px;
+            margin-bottom: 15px;
+            border: 1px solid #f5c6cb;
+        }
+
+        .success-message {
+            background: #d4edda;
+            color: #155724;
+            padding: 10px;
+            border-radius: 4px;
+            margin-bottom: 15px;
+            border: 1px solid #c3e6cb;
+        }
+
+        /* 權限提示 */
+        .no-permission {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+
+        .no-permission i {
+            font-size: 48px;
+            margin-bottom: 20px;
+            color: #dc3545;
+        }
+
+        /* 分頁 */
+        .pagination {
+            margin-top: 20px;
+            text-align: center;
+        }
+
+        .pagination button {
+            padding: 8px 12px;
+            margin: 0 2px;
+            border: 1px solid #ddd;
+            background: white;
+            cursor: pointer;
+            border-radius: 4px;
+        }
+
+        .pagination button:hover,
+        .pagination button.active {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .pagination button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* 訂單管理樣式 */
+        .status-badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: bold;
+            text-align: center;
+            min-width: 60px;
+        }
+
+        .status-pending {
+            background-color: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeaa7;
+        }
+
+        .status-confirmed {
+            background-color: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #b3d4fc;
+        }
+
+        .status-processing {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .status-shipped {
+            background-color: #cce5ff;
+            color: #004085;
+            border: 1px solid #99d6ff;
+        }
+
+        .status-delivered {
+            background-color: #d1e7dd;
+            color: #0f5132;
+            border: 1px solid #a3cfbb;
+        }
+
+        .status-cancelled {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f1aeb5;
+        }
+
+        /* 市集管理樣式 */
+        .status-available {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .status-sold {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f1aeb5;
+        }
+
+        .status-inactive {
+            background-color: #e2e3e5;
+            color: #6c757d;
+            border: 1px solid #d6d8db;
+        }
+
+        .status-unknown {
+            background-color: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeaa7;
+        }
+
+        .market-item-details {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 20px;
+            align-items: start;
+        }
+
+        .item-image-section {
+            text-align: center;
+        }
+
+        .item-info-section {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .info-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .info-group label {
+            font-weight: bold;
+            color: #333;
+            font-size: 14px;
+        }
+
+        .info-group span {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .filter-section {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            flex-wrap: wrap;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            min-width: 150px;
+        }
+
+        .filter-group label {
+            font-weight: bold;
+            color: #333;
+            font-size: 14px;
+        }
+
+        .filter-group select,
+        .filter-group input {
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+
+        .btn-sm {
+            padding: 4px 8px;
+            font-size: 12px;
+            margin: 0 2px;
+        }
+
+        .large-modal .modal-content {
+            max-width: 800px;
+            width: 90%;
+        }
+
+        .status-default {
+            background-color: #e9ecef;
+            color: #495057;
+            border: 1px solid #ced4da;
+        }
+
+        .btn-small {
+            padding: 4px 8px;
+            font-size: 12px;
+            margin: 2px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            background-color: #007bff;
+            color: white;
+        }
+
+        .btn-small:hover {
+            background-color: #0056b3;
+        }
+
+        .stats-container {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .stat-item {
+            flex: 1;
+            min-width: 150px;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        .stat-item h3 {
+            margin: 0 0 5px 0;
+            font-size: 24px;
+            color: #333;
+        }
+
+        .stat-item p {
+            margin: 0;
+            color: #666;
+            font-size: 14px;
+        }
+
+        /* 留言管理樣式 */
+        .comment-list {
+            margin-top: 20px;
+        }
+
+        .comment-item {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            border-left: 4px solid #667eea;
+        }
+
+        .comment-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .comment-user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .comment-user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+
+        .comment-meta {
+            text-align: right;
+            font-size: 12px;
+            color: #666;
+        }
+
+        .comment-status-badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .status-0 { background: #e8f5e8; color: #2e7d32; }
+        .status-1 { background: #fff3e0; color: #f57c00; }
+        .status-2 { background: #ffebee; color: #c62828; }
+
+        .comment-content {
+            margin: 15px 0;
+            line-height: 1.6;
+            font-size: 14px;
+        }
+
+        .comment-stats {
+            display: flex;
+            gap: 20px;
+            margin: 15px 0;
+            font-size: 12px;
+            color: #666;
+        }
+
+        .comment-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid #eee;
+        }
+
+        .comment-replies {
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid #f0f0f0;
+        }
+
+        .reply-item {
+            background: #f8f9fa;
+            border-radius: 6px;
+            padding: 12px;
+            margin-bottom: 8px;
+            border-left: 3px solid #28a745;
+        }
+
+        .reply-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+            font-size: 12px;
+        }
+
+        .reply-user {
+            font-weight: bold;
+            color: #333;
+        }
+
+        .reply-time {
+            color: #666;
+        }
+
+        .reply-content {
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .btn-comment-action {
+            padding: 6px 12px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.3s;
+        }
+
+        .btn-hide {
+            background: #ffc107;
+            color: #000;
+        }
+
+        .btn-show {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-close-reply {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn-open-reply {
+            background: #17a2b8;
+            color: white;
+        }
+
+        .btn-delete {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-comment-action:hover {
+            opacity: 0.8;
+            transform: translateY(-1px);
+        }
+
+        /* 模態對話框樣式 */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 800px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 30px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .modal-header h3 {
+            margin: 0;
+            color: #333;
+        }
+
+        .modal-close {
+            font-size: 24px;
+            cursor: pointer;
+            color: #666;
+            line-height: 1;
+        }
+
+        .modal-close:hover {
+            color: #333;
+        }
+
+        .modal form {
+            padding: 30px;
+        }
+
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 15px;
+            padding: 20px 30px;
+            border-top: 1px solid #eee;
+            background: #f8f9fa;
+            border-radius: 0 0 10px 10px;
+        }
+
+        /* 表單樣式 */
+        .form-row {
+            display: flex;
+            gap: 20px;
+        }
+
+        .form-row .form-group {
+            flex: 1;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        /* 投票選項樣式 */
+        .option-row {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+            align-items: flex-start;
+            border: 1px solid #e0e0e0;
+            padding: 15px;
+            border-radius: 8px;
+            background: #fafafa;
+        }
+
+        .option-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .option-row input[type="text"] {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+
+        .option-image-section {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .image-upload-label {
+            display: inline-block;
+            padding: 8px 12px;
+            background: #f8f9fa;
+            border: 2px dashed #dee2e6;
+            border-radius: 4px;
+            cursor: pointer;
+            text-align: center;
+            color: #6c757d;
+            transition: all 0.3s ease;
+        }
+
+        .image-upload-label:hover {
+            background: #e9ecef;
+            border-color: #007bff;
+            color: #007bff;
+        }
+
+        .image-upload-label input[type="file"] {
+            display: none;
+        }
+
+        .image-preview {
+            position: relative;
+            max-width: 200px;
+        }
+
+        .image-preview img {
+            width: 100%;
+            height: auto;
+            max-height: 150px;
+            object-fit: cover;
+            border-radius: 4px;
+            border: 1px solid #ddd;
+        }
+
+        .btn-remove-image {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            background: rgba(220, 53, 69, 0.9);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            cursor: pointer;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn-remove-image:hover {
+            background: rgba(200, 35, 51, 1);
+        }
+
+        .btn-remove-option {
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            height: fit-content;
+        }
+
+        .btn-remove-option:hover {
+            background: #c82333;
+        }
+
+        .btn-add-option {
+            background: #28a745;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            margin-top: 10px;
+        }
+
+        .btn-add-option:hover {
+            background: #218838;
+        }
+
+        .btn-cancel {
+            background: #6c757d;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .btn-cancel:hover {
+            background: #5a6268;
+        }
+
+        /* 投票篩選器 */
+        .poll-filters {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .poll-filters .filter-group {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .poll-filters input[type="radio"] {
+            margin: 0;
+        }
+    </style>
+</head>
+<body>
+    <!-- 登入介面 -->
+    <div id="loginPage" class="login-container">
+        <div class="login-box">
+            <div class="login-header">
+                <h1>🛠️ 後台管理系統</h1>
+                <p>請輸入管理員帳號密碼</p>
+            </div>
+            
+            <div id="loginError" class="error-message hidden"></div>
+            <div id="loginSuccess" class="success-message hidden"></div>
+            
+            <form id="loginForm">
+                <div class="form-group">
+                    <label for="username">帳號</label>
+                    <input type="text" id="username" name="username" required placeholder="請輸入管理員帳號">
+                </div>
+                
+                <div class="form-group">
+                    <label for="password">密碼</label>
+                    <input type="password" id="password" name="password" required placeholder="請輸入密碼">
+                </div>
+                
+                <div class="form-group">
+                    <label for="captchaCode">驗證碼</label>
+                    <div class="captcha-container">
+                        <input type="text" id="captchaCode" name="captchaCode" class="captcha-input" required placeholder="驗證碼">
+                        <div style="position: relative;">
+                            <img id="captchaImage" class="captcha-image" alt="點擊載入驗證碼" onclick="loadCaptcha()" style="cursor: pointer;">
+                            <div id="captchaError" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: #f8f9fa; border: 1px solid #ddd; border-radius: 4px; display: none; align-items: center; justify-content: center; font-size: 10px; color: #666; text-align: center; cursor: pointer;" onclick="loadCaptcha()">
+                                點擊重新載入
+                            </div>
+                        </div>
+                    </div>
+                    <input type="hidden" id="captchaUuid" name="captchaUuid">
+                </div>
+                
+                <button type="submit" class="btn btn-primary" id="loginBtn">
+                    登入管理系統
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- 管理系統主介面 -->
+    <div id="adminPage" class="admin-container">
+        <div class="container">
+            <!-- 頂部標題列 -->
+            <header class="header">
+                <h1>🛠️ 後台管理系統</h1>
+                <div class="user-info">
+                    <div class="user-details" id="userDetails">
+                        <!-- 使用者資訊將在此顯示 -->
+                    </div>
+                    <button class="btn-logout" onclick="logout()">登出</button>
+                </div>
+            </header>
+
+            <div class="main-content">
+                <!-- 側邊選單 -->
+                <nav class="sidebar">
+                    <h3 style="margin-bottom: 20px; color: #333;">功能選單</h3>
+                    <a href="#" class="menu-item active" onclick="showRepairManagement()">
+                        📋 報修管理
+                    </a>
+                    <a href="#" class="menu-item" onclick="showMarketManagement()">
+                        🛍️ 市集管理
+                    </a>
+                    <a href="#" class="menu-item" onclick="showPollManagement()">
+                        🗳️ 投票管理
+                    </a>
+                    <a href="#" class="menu-item" onclick="showOrderManagement()">
+                        📦 訂單管理
+                    </a>
+                    <a href="#" class="menu-item" onclick="showCommentManagement()">
+                        💬 留言管理
+                    </a>
+                    <a href="#" class="menu-item disabled" onclick="showUserManagement()">
+                        👥 使用者管理
+                    </a>
+                    <a href="#" class="menu-item disabled" onclick="showSystemSettings()">
+                        ⚙️ 系統設定
+                    </a>
+                    <a href="#" class="menu-item disabled" onclick="showReports()">
+                        📊 報表統計
+                    </a>
+                </nav>
+
+                <!-- 主要內容區域 -->
+                <main class="content">
+                    <!-- 報修管理 -->
+                    <div id="repairManagement">
+                        <div class="content-header">
+                            <h2>📋 報修案件管理</h2>
+                        </div>
+
+                        <div id="repairError" class="error-message hidden"></div>
+                        <div id="repairSuccess" class="success-message hidden"></div>
+
+                        <!-- 篩選器 -->
+                        <div class="repair-filters">
+                            <div class="filter-group">
+                                <label>狀態篩選</label>
+                                <select id="statusFilter">
+                                    <option value="">全部狀態</option>
+                                    <option value="PENDING">待處理</option>
+                                    <option value="IN_PROGRESS">處理中</option>
+                                    <option value="COMPLETED">已完成</option>
+                                    <option value="CANCELLED">已取消</option>
+                                </select>
+                            </div>
+                            <div class="filter-group">
+                                <label>分類篩選</label>
+                                <select id="categoryFilter">
+                                    <option value="">全部分類</option>
+                                    <option value="硬體故障">硬體故障</option>
+                                    <option value="軟體問題">軟體問題</option>
+                                    <option value="網路問題">網路問題</option>
+                                    <option value="設備維護">設備維護</option>
+                                    <option value="其他">其他</option>
+                                </select>
+                            </div>
+                            <div class="filter-group">
+                                <label>日期範圍</label>
+                                <input type="date" id="startDate" placeholder="開始日期">
+                            </div>
+                            <div class="filter-group">
+                                <label>結束日期</label>
+                                <input type="date" id="endDate" placeholder="結束日期">
+                            </div>
+                            <div class="filter-group">
+                                <label>搜尋關鍵字</label>
+                                <input type="text" id="searchKeyword" placeholder="搜尋報修者、定義或描述">
+                            </div>
+                            <button class="btn-filter" onclick="filterRepairs()">🔍 篩選</button>
+                            <button class="btn-filter" onclick="resetFilters()" style="background: #6c757d;">🔄 重置</button>
+                        </div>
+
+                        <!-- 載入中 -->
+                        <div id="repairLoading" class="loading hidden">
+                            <p>⏳ 載入中...</p>
+                        </div>
+
+                        <!-- 報修列表 -->
+                        <div id="repairList">
+                            <table class="repair-table">
+                                <thead>
+                                    <tr>
+                                        <th>報修者(學號)</th>
+                                        <th>分類</th>
+                                        <th>定義</th>
+                                        <th>描述</th>
+                                        <th>狀態</th>
+                                        <th>建立時間</th>
+                                        <th>操作</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="repairTableBody">
+                                    <!-- 報修資料將在此顯示 -->
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- 分頁 -->
+                        <div class="pagination" id="repairPagination">
+                            <!-- 分頁按鈕將在此顯示 -->
+                        </div>
+                    </div>
+
+                    <!-- 投票管理 -->
+                    <div id="pollManagement" class="hidden">
+                        <div class="content-header">
+                            <div style="display: flex; justify-content: space-between; align-items: center;">
+                                <h2>🗳️ 投票管理</h2>
+                                <button class="btn-primary" onclick="showCreatePollModal()" style="padding: 10px 20px;">
+                                    ➕ 建立投票
+                                </button>
+                            </div>
+                        </div>
+
+                        <div id="pollError" class="error-message hidden"></div>
+                        <div id="pollSuccess" class="success-message hidden"></div>
+
+                        <!-- 投票篩選器 -->
+                        <div class="poll-filters" style="margin-bottom: 20px; display: flex; gap: 15px; align-items: center;">
+                            <div class="filter-group">
+                                <label>進行中</label>
+                                <input type="radio" name="pollStatusFilter" value="active" checked onclick="filterPolls()">
+                            </div>
+                            <div class="filter-group">
+                                <label>已停止</label>
+                                <input type="radio" name="pollStatusFilter" value="stopped" onclick="filterPolls()">
+                            </div>
+                            <button class="btn-filter" onclick="refreshPolls()">🔄 重新整理</button>
+                        </div>
+
+                        <!-- 載入中 -->
+                        <div id="pollLoading" class="loading hidden">
+                            <p>⏳ 載入投票資料中...</p>
+                        </div>
+
+                        <!-- 投票列表 -->
+                        <div id="pollList">
+                            <table class="repair-table">
+                                <thead>
+                                    <tr>
+                                        <th>投票標題</th>
+                                        <th>類型</th>
+                                        <th>狀態</th>
+                                        <th>開始時間</th>
+                                        <th>結束時間</th>
+                                        <th>參與人數</th>
+                                        <th>操作</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="pollTableBody">
+                                    <tr>
+                                        <td colspan="7" style="text-align: center; padding: 40px; color: #666;">
+                                            🗳️ 暫無投票資料
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- 分頁 -->
+                        <div class="pagination" id="pollPagination">
+                            <!-- 分頁按鈕將在此顯示 -->
+                        </div>
+                    </div>
+
+                    <!-- 訂單管理 -->
+                    <div id="orderManagement" class="hidden">
+                        <div class="content-header">
+                            <h2>📦 訂單管理</h2>
+                            <p>管理系統中所有用戶的訂單</p>
+                        </div>
+
+                        <!-- 訂單搜尋和篩選 -->
+                        <div class="search-filters" style="margin-bottom: 20px;">
+                            <div class="filter-group">
+                                <label>訂單狀態：</label>
+                                <select id="orderStatusFilter" onchange="loadOrders()">
+                                    <option value="">全部狀態</option>
+                                    <option value="PENDING">待處理</option>
+                                    <option value="CONFIRMED">已確認</option>
+                                    <option value="PROCESSING">處理中</option>
+                                    <option value="SHIPPED">已出貨</option>
+                                    <option value="DELIVERED">已送達</option>
+                                    <option value="CANCELLED">已取消</option>
+                                </select>
+                            </div>
+                            <div class="filter-group">
+                                <label>搜尋訂單：</label>
+                                <input type="text" id="orderSearchInput" placeholder="搜尋用戶名稱或訂單ID" onkeyup="searchOrders()">
+                            </div>
+                            <button onclick="loadOrders()" class="refresh-btn">🔄 重新載入</button>
+                        </div>
+
+                        <!-- 訂單統計 -->
+                        <div class="stats-container" style="margin-bottom: 20px;">
+                            <div class="stat-item">
+                                <h3 id="totalOrdersCount">0</h3>
+                                <p>總訂單數</p>
+                            </div>
+                            <div class="stat-item">
+                                <h3 id="pendingOrdersCount">0</h3>
+                                <p>待處理訂單</p>
+                            </div>
+                            <div class="stat-item">
+                                <h3 id="completedOrdersCount">0</h3>
+                                <p>已完成訂單</p>
+                            </div>
+                            <div class="stat-item">
+                                <h3 id="totalOrderAmount">$0</h3>
+                                <p>總訂單金額</p>
+                            </div>
+                        </div>
+
+                        <!-- 訂單表格 -->
+                        <div class="table-container">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>訂單ID</th>
+                                        <th>用戶名稱</th>
+                                        <th>訂單日期</th>
+                                        <th>狀態</th>
+                                        <th>金額</th>
+                                        <th>取貨方式</th>
+                                        <th>商品項目</th>
+                                        <th>操作</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="orderTableBody">
+                                    <tr>
+                                        <td colspan="8" style="text-align: center; color: #666; padding: 20px;">
+                                            📦 載入訂單資料中...
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- 分頁 -->
+                        <div class="pagination" id="orderPagination">
+                            <!-- 分頁按鈕將在此顯示 -->
+                        </div>
+                    </div>
+
+                    <!-- 留言管理 -->
+                    <div id="commentManagement" class="hidden">
+                        <div class="content-header">
+                            <h2>💬 留言管理</h2>
+                            <p>管理系統留言板內容</p>
+                        </div>
+
+                        <!-- 留言搜尋和篩選 -->
+                        <div class="filter-section">
+                            <div class="filter-row">
+                                <div class="filter-group">
+                                    <label>關鍵字搜尋</label>
+                                    <input type="text" id="commentKeyword" placeholder="搜尋留言內容或回覆">
+                                </div>
+                                <div class="filter-group">
+                                    <label>留言狀態</label>
+                                    <select id="commentStatusFilter">
+                                        <option value="">全部狀態</option>
+                                        <option value="0">可留言</option>
+                                        <option value="1">隱藏</option>
+                                        <option value="2">關閉回覆</option>
+                                    </select>
+                                </div>
+                                <div class="filter-group">
+                                    <label>排序方式</label>
+                                    <select id="commentSortBy">
+                                        <option value="createTime">按時間排序</option>
+                                        <option value="likeCount">按讚數排序</option>
+                                    </select>
+                                </div>
+                                <div class="filter-group">
+                                    <label>排序順序</label>
+                                    <select id="commentSortOrder">
+                                        <option value="desc">降序</option>
+                                        <option value="asc">升序</option>
+                                    </select>
+                                </div>
+                                <div class="filter-group">
+                                    <label>時間範圍</label>
+                                    <select id="commentDaysLimit">
+                                        <option value="7">最近7天</option>
+                                        <option value="30" selected>最近30天</option>
+                                        <option value="90">最近90天</option>
+                                    </select>
+                                </div>
+                                <button onclick="searchComments()" class="btn-primary">🔍 搜尋</button>
+                                <button onclick="resetCommentFilters()" class="btn-secondary">🔄 重置</button>
+                            </div>
+                        </div>
+
+                        <!-- 留言列表 -->
+                        <div class="comment-list" id="commentList">
+                            <div class="loading" id="commentLoading" style="display: none;">
+                                <div class="spinner"></div>
+                                <p>載入中...</p>
+                            </div>
+                            <!-- 留言項目將在此顯示 -->
+                        </div>
+
+                        <!-- 分頁 -->
+                        <div class="pagination" id="commentPagination">
+                            <!-- 分頁按鈕將在此顯示 -->
+                        </div>
+                    </div>
+
+                    <!-- 其他功能頁面（暫時隱藏） -->
+                    <div id="userManagement" class="hidden">
+                        <div class="no-permission">
+                            <i>🔒</i>
+                            <h3>權限不足</h3>
+                            <p>您目前沒有存取使用者管理功能的權限</p>
+                        </div>
+                    </div>
+
+                    <div id="systemSettings" class="hidden">
+                        <div class="no-permission">
+                            <i>🔒</i>
+                            <h3>權限不足</h3>
+                            <p>您目前沒有存取系統設定功能的權限</p>
+                        </div>
+                    </div>
+
+                    <div id="reports" class="hidden">
+                        <div class="no-permission">
+                            <i>🔒</i>
+                            <h3>權限不足</h3>
+                            <p>您目前沒有存取報表統計功能的權限</p>
+                        </div>
+                    </div>
+                </main>
+            </div>
+        </div>
+
+        <!-- 建立投票模態對話框 -->
+        <div id="createPollModal" class="modal hidden">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3>建立新投票</h3>
+                    <span class="modal-close" onclick="hideCreatePollModal()">&times;</span>
+                </div>
+                
+                <div id="createPollError" class="error-message hidden"></div>
+                <div id="createPollSuccess" class="success-message hidden"></div>
+                
+                <form id="createPollForm">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="pollTitle">投票標題 *</label>
+                            <input type="text" id="pollTitle" name="pollTitle" required placeholder="請輸入投票標題">
+                        </div>
+                        <div class="form-group">
+                            <label for="pollType">投票類型 *</label>
+                            <select id="pollType" name="pollType" required>
+                                <option value="">一般投票</option>
+                                <option value="SINGLE">單選投票</option>
+                                <option value="MULTIPLE">多選投票</option>
+                                <option value="RANKING">排序投票</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="pollDescription">投票描述</label>
+                        <textarea id="pollDescription" name="pollDescription" rows="3" placeholder="請輸入投票描述（可選）"></textarea>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="startTime">開始時間</label>
+                            <input type="datetime-local" id="startTime" name="startTime">
+                        </div>
+                        <div class="form-group">
+                            <label for="endTime">結束時間</label>
+                            <input type="datetime-local" id="endTime" name="endTime">
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>是否匿名投票</label>
+                        <div style="display: flex; gap: 20px; align-items: center;">
+                            <label style="font-weight: normal;">
+                                <input type="radio" name="isAnonymous" value="true" checked> 匿名投票
+                            </label>
+                            <label style="font-weight: normal;">
+                                <input type="radio" name="isAnonymous" value="false"> 記名投票
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="allowedRoles">參與對象 *</label>
+                        <div id="allowedRoles" style="display: flex; flex-wrap: wrap; gap: 15px; margin-top: 10px;">
+                            <label style="font-weight: normal;">
+                                <input type="checkbox" name="roles" value="STUDENT" checked> 學生
+                            </label>
+                            <label style="font-weight: normal;">
+                                <input type="checkbox" name="roles" value="TEACHER"> 教師
+                            </label>
+                            <label style="font-weight: normal;">
+                                <input type="checkbox" name="roles" value="ADMIN"> 管理員
+                            </label>
+                            <label style="font-weight: normal;">
+                                <input type="checkbox" name="roles" value="ALL"> 全體使用者
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>投票選項 *</label>
+                        <div id="pollOptions">
+                            <div class="option-row">
+                                <div class="option-content">
+                                    <input type="text" name="options" placeholder="選項 1" required>
+                                    <div class="option-image-section">
+                                        <label class="image-upload-label">
+                                            <span>📷 選擇圖片</span>
+                                            <input type="file" name="optionImages" accept="image/*" onchange="previewOptionImage(this)">
+                                        </label>
+                                        <div class="image-preview" style="display: none;">
+                                            <img src="" alt="預覽圖片">
+                                            <button type="button" onclick="removeOptionImage(this)" class="btn-remove-image">✕</button>
+                                        </div>
+                                    </div>
+                                </div>
+                                <button type="button" onclick="removeOption(this)" class="btn-remove-option">✕</button>
+                            </div>
+                            <div class="option-row">
+                                <div class="option-content">
+                                    <input type="text" name="options" placeholder="選項 2" required>
+                                    <div class="option-image-section">
+                                        <label class="image-upload-label">
+                                            <span>📷 選擇圖片</span>
+                                            <input type="file" name="optionImages" accept="image/*" onchange="previewOptionImage(this)">
+                                        </label>
+                                        <div class="image-preview" style="display: none;">
+                                            <img src="" alt="預覽圖片">
+                                            <button type="button" onclick="removeOptionImage(this)" class="btn-remove-image">✕</button>
+                                        </div>
+                                    </div>
+                                </div>
+                                <button type="button" onclick="removeOption(this)" class="btn-remove-option">✕</button>
+                            </div>
+                        </div>
+                        <button type="button" onclick="addOption()" class="btn-add-option">➕ 新增選項</button>
+                    </div>
+                </form>
+                
+                <div class="modal-footer">
+                    <button type="button" onclick="hideCreatePollModal()" class="btn-cancel">取消</button>
+                    <button type="button" onclick="submitCreatePoll()" class="btn-primary">建立投票</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 市集管理 -->
+    <div id="marketManagement" class="content-section" style="display: none;">
+        <div class="content-header">
+            <h2>🛍️ 市集商品管理</h2>
+            <div class="action-buttons">
+                <button onclick="refreshMarketItems()" class="btn-primary">
+                    <i class="fas fa-sync-alt"></i> 重新整理
+                </button>
+            </div>
+        </div>
+
+        <!-- 篩選器 -->
+        <div class="filter-section">
+            <div class="filter-group">
+                <label>商品狀態：</label>
+                <select id="marketStatusFilter" onchange="filterMarketItems()">
+                    <option value="">全部</option>
+                    <option value="AVAILABLE">可購買</option>
+                    <option value="SOLD">已售出</option>
+                    <option value="INACTIVE">已下架</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label>商品類別：</label>
+                <select id="marketCategoryFilter" onchange="filterMarketItems()">
+                    <option value="">全部類別</option>
+                    <option value="電子產品">電子產品</option>
+                    <option value="書籍">書籍</option>
+                    <option value="生活用品">生活用品</option>
+                    <option value="運動用品">運動用品</option>
+                    <option value="其他">其他</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label>搜尋：</label>
+                <input type="text" id="marketSearchInput" placeholder="搜尋商品名稱或賣家..." onkeyup="filterMarketItems()">
+            </div>
+        </div>
+
+        <!-- 市集商品列表 -->
+        <div class="table-container">
+            <table id="marketItemsTable" class="data-table">
+                <thead>
+                    <tr>
+                        <th>商品圖片</th>
+                        <th>商品名稱</th>
+                        <th>類別</th>
+                        <th>價格</th>
+                        <th>賣家</th>
+                        <th>發布時間</th>
+                        <th>狀態</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody id="marketItemsTableBody">
+                    <!-- 市集商品數據將在這裡動態載入 -->
+                </tbody>
+            </table>
+        </div>
+
+        <!-- 分頁控制 -->
+        <div class="pagination-container">
+            <div class="pagination-info">
+                <span id="marketPaginationInfo">載入中...</span>
+            </div>
+            <div class="pagination-controls">
+                <button onclick="previousMarketPage()" id="marketPrevBtn" class="btn-secondary" disabled>上一頁</button>
+                <span id="marketPageInfo">1/1</span>
+                <button onclick="nextMarketPage()" id="marketNextBtn" class="btn-secondary" disabled>下一頁</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 市集商品詳情 Modal -->
+    <div id="marketItemModal" class="modal">
+        <div class="modal-content large-modal">
+            <div class="modal-header">
+                <h3 id="marketItemModalTitle">商品詳情</h3>
+                <span class="close" onclick="hideMarketItemModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="market-item-details">
+                    <div class="item-image-section">
+                        <img id="marketItemImage" src="" alt="商品圖片" style="max-width: 100%; max-height: 300px; object-fit: cover; border-radius: 8px;">
+                    </div>
+                    <div class="item-info-section">
+                        <div class="info-group">
+                            <label>商品名稱：</label>
+                            <span id="marketItemName"></span>
+                        </div>
+                        <div class="info-group">
+                            <label>類別：</label>
+                            <span id="marketItemCategory"></span>
+                        </div>
+                        <div class="info-group">
+                            <label>價格：</label>
+                            <span id="marketItemPrice"></span>
+                        </div>
+                        <div class="info-group">
+                            <label>賣家：</label>
+                            <span id="marketItemSeller"></span>
+                        </div>
+                        <div class="info-group">
+                            <label>賣家聯絡方式：</label>
+                            <span id="marketItemContact"></span>
+                        </div>
+                        <div class="info-group">
+                            <label>商品描述：</label>
+                            <div id="marketItemDescription" style="white-space: pre-wrap; background: #f5f5f5; padding: 10px; border-radius: 4px; margin-top: 5px;"></div>
+                        </div>
+                        <div class="info-group">
+                            <label>發布時間：</label>
+                            <span id="marketItemCreatedAt"></span>
+                        </div>
+                        <div class="info-group">
+                            <label>當前狀態：</label>
+                            <span id="marketItemStatus" class="status-badge"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" onclick="hideMarketItemModal()" class="btn-cancel">關閉</button>
+                <button type="button" onclick="toggleMarketItemStatus()" id="marketItemStatusBtn" class="btn-warning">變更狀態</button>
+                <button type="button" onclick="deleteMarketItem()" class="btn-danger">刪除商品</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 全域變數
+        const API_BASE_URL = 'http://localhost:8087/lhu';
+        let authToken = null;
+        let currentUser = null;
+        let currentPage = 0;
+        let pageSize = 10;
+        let totalPages = 0;
+
+        // 初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            // 檢查是否已登入
+            const savedToken = localStorage.getItem('adminAuthToken');
+            if (savedToken) {
+                authToken = savedToken;
+                validateAdminToken();
+            } else {
+                showLoginPage();
+            }
+
+            // 載入驗證碼
+            loadCaptcha();
+
+            // 登入表單提交
+            document.getElementById('loginForm').addEventListener('submit', handleLogin);
+            
+            // 初始化其他事件監聽器
+            initEventListeners();
+        });
+
+        // 初始化事件監聽器
+        function initEventListeners() {
+            // 登出按鈕
+            const logoutBtn = document.getElementById('logoutBtn');
+            if (logoutBtn) {
+                logoutBtn.addEventListener('click', logout);
+            }
+
+            // 修理資料重新整理按鈕
+            const refreshBtn = document.querySelector('#repairManagement .btn-refresh');
+            if (refreshBtn) {
+                refreshBtn.addEventListener('click', refreshRepairData);
+            }
+
+            // 投票建立表單事件
+            const createPollForm = document.getElementById('createPollForm');
+            if (createPollForm) {
+                createPollForm.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    submitCreatePoll();
+                });
+            }
+
+            // 投票篩選事件
+            const pollStatusFilters = document.querySelectorAll('input[name="pollStatusFilter"]');
+            pollStatusFilters.forEach(filter => {
+                filter.addEventListener('change', filterPolls);
+            });
+
+            // 投票重新整理按鈕
+            const pollRefreshBtn = document.querySelector('#pollManagement .btn-refresh');
+            if (pollRefreshBtn) {
+                pollRefreshBtn.addEventListener('click', refreshPolls);
+            }
+
+            // 添加投票選項按鈕
+            const addOptionBtn = document.querySelector('.btn-add-option');
+            if (addOptionBtn) {
+                addOptionBtn.addEventListener('click', addOption);
+            }
+
+            // 模態對話框外部點擊關閉
+            const modals = document.querySelectorAll('.modal');
+            modals.forEach(modal => {
+                modal.addEventListener('click', function(e) {
+                    if (e.target === modal) {
+                        if (modal.id === 'createPollModal') {
+                            hideCreatePollModal();
+                        }
+                    }
+                });
+            });
+
+            // ESC 鍵關閉模態對話框
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape') {
+                    const createPollModal = document.getElementById('createPollModal');
+                    if (createPollModal && !createPollModal.classList.contains('hidden')) {
+                        hideCreatePollModal();
+                    }
+                }
+            });
+        }
+
+        // 載入驗證碼
+        async function loadCaptcha() {
+            try {
+                console.log('載入驗證碼...');
+                
+                // 隱藏錯誤提示
+                document.getElementById('captchaError').style.display = 'none';
+                
+                const response = await fetch(`${API_BASE_URL}/api/auth/captcha`, {
+                    method: 'GET',
+                    mode: 'cors',
+                    credentials: 'include'
+                });
+
+                console.log('驗證碼回應狀態:', response.status);
+
+                if (response.ok) {
+                    const result = await response.json();
+                    console.log('驗證碼回應:', result);
+                    
+                    if (result.success && result.data) {
+                        // 修正：使用 image 欄位而不是 imageUrl
+                        const captchaImage = document.getElementById('captchaImage');
+                        if (result.data.image) {
+                            captchaImage.src = result.data.image;
+                            captchaImage.style.display = 'block';
+                        } else if (result.data.imageUrl) {
+                            captchaImage.src = result.data.imageUrl;
+                            captchaImage.style.display = 'block';
+                        }
+                        
+                        document.getElementById('captchaUuid').value = result.data.uuid;
+                        console.log('驗證碼載入成功, UUID:', result.data.uuid);
+                    } else {
+                        console.error('驗證碼資料格式錯誤:', result);
+                        showCaptchaError();
+                    }
+                } else {
+                    console.error('載入驗證碼失敗, 狀態碼:', response.status);
+                    showCaptchaError();
+                }
+            } catch (error) {
+                console.error('載入驗證碼失敗:', error);
+                showCaptchaError();
+            }
+        }
+
+        // 顯示驗證碼錯誤
+        function showCaptchaError() {
+            const captchaImage = document.getElementById('captchaImage');
+            const captchaError = document.getElementById('captchaError');
+            
+            captchaImage.style.display = 'none';
+            captchaError.style.display = 'flex';
+        }
+
+        // 驗證管理員 Token
+        async function validateAdminToken() {
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/auth/validate`, {
+                    method: 'GET',
+                    mode: 'cors',
+                    credentials: 'include',
+                    headers: {
+                        'Authorization': `Bearer ${authToken}`
+                    }
+                });
+
+                if (response.ok) {
+                    const result = await response.json();
+                    if (result.success && result.data) {
+                        currentUser = result.data;
+                        // 檢查管理員權限
+                        if (hasAdminPermission()) {
+                            showAdminPage();
+                        } else {
+                            showError('loginError', '您沒有管理員權限');
+                            logout();
+                        }
+                    } else {
+                        logout();
+                    }
+                } else {
+                    logout();
+                }
+            } catch (error) {
+                console.error('Token 驗證失敗:', error);
+                logout();
+            }
+        }
+
+        // 檢查管理員權限
+        function hasAdminPermission() {
+            if (!currentUser) return false;
+            
+            // 檢查單一角色欄位（你的系統使用 role 字段）
+            const userRole = currentUser.role;
+            if (userRole) {
+                return userRole === 'ADMIN' || userRole === 'SUPER_ADMIN' || userRole === 'REPAIR_ADMIN';
+            }
+            
+            // 也檢查角色陣列（以防萬一）
+            const roles = currentUser.roles || [];
+            return roles.some(role => {
+                const roleName = typeof role === 'string' ? role : role.roleName;
+                return roleName === 'ADMIN' || roleName === 'SUPER_ADMIN' || roleName === 'REPAIR_ADMIN';
+            });
+        }
+
+        // 處理登入
+        async function handleLogin(event) {
+            event.preventDefault();
+            
+            const loginData = {
+                username: document.getElementById('username').value.trim(),
+                password: document.getElementById('password').value,
+                captchaCode: document.getElementById('captchaCode').value.trim(),
+                captchaUuid: document.getElementById('captchaUuid').value
+            };
+
+            // 驗證必填欄位
+            if (!loginData.username || !loginData.password) {
+                showError('loginError', '請填寫帳號和密碼');
+                return;
+            }
+            
+            if (!loginData.captchaCode) {
+                showError('loginError', '請輸入驗證碼');
+                return;
+            }
+
+            setLoading(true);
+            hideMessages();
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/auth/login`, {
+                    method: 'POST',
+                    mode: 'cors',
+                    credentials: 'include',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(loginData)
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+
+                const result = await response.json();
+                
+                if (result.success) {
+                    authToken = result.data.token;
+                    currentUser = result.data.userInfo;
+                    
+                    // 檢查管理員權限
+                    if (hasAdminPermission()) {
+                        localStorage.setItem('adminAuthToken', authToken);
+                        showSuccess('loginSuccess', '登入成功！正在跳轉...');
+                        setTimeout(() => {
+                            showAdminPage();
+                        }, 1000);
+                    } else {
+                        showError('loginError', '您沒有管理員權限，無法存取後台系統');
+                        loadCaptcha();
+                    }
+                } else {
+                    showError('loginError', result.message || '登入失敗');
+                    loadCaptcha();
+                }
+            } catch (error) {
+                console.error('登入錯誤:', error);
+                showError('loginError', '登入過程發生錯誤，請稍後再試');
+                loadCaptcha();
+            } finally {
+                setLoading(false);
+            }
+        }
+
+        // 顯示登入頁面
+        function showLoginPage() {
+            document.getElementById('loginPage').style.display = 'flex';
+            document.getElementById('adminPage').style.display = 'none';
+            loadCaptcha();
+        }
+
+        // 顯示管理系統頁面
+        function showAdminPage() {
+            document.getElementById('loginPage').style.display = 'none';
+            document.getElementById('adminPage').style.display = 'block';
+            
+            // 更新使用者資訊
+            updateUserInfo();
+            
+            // 載入報修管理
+            showRepairManagement();
+        }
+
+        // 更新使用者資訊
+        function updateUserInfo() {
+            if (currentUser) {
+                const userDetails = document.getElementById('userDetails');
+                
+                // 處理角色顯示（支援單一 role 欄位和 roles 陣列）
+                let roleDisplay = '';
+                if (currentUser.role) {
+                    roleDisplay = currentUser.role;
+                } else if (currentUser.roles && currentUser.roles.length > 0) {
+                    roleDisplay = currentUser.roles.map(role => 
+                        typeof role === 'string' ? role : role.roleName
+                    ).join(', ');
+                } else {
+                    roleDisplay = '無角色';
+                }
+                
+                userDetails.innerHTML = `
+                    <strong>${currentUser.username}</strong><br>
+                    <small>角色: ${roleDisplay}</small>
+                `;
+                
+                console.log('使用者資訊:', currentUser);
+            }
+        }
+
+        // 登出
+        function logout() {
+            authToken = null;
+            currentUser = null;
+            localStorage.removeItem('adminAuthToken');
+            showLoginPage();
+            
+            // 清空表單
+            document.getElementById('loginForm').reset();
+            hideMessages();
+        }
+
+        // 顯示報修管理
+        function showRepairManagement() {
+            hideAllContent();
+            document.getElementById('repairManagement').classList.remove('hidden');
+            updateMenuActive('報修管理');
+            if (authToken) {
+                loadRepairs();
+            }
+        }
+
+        // 顯示投票管理
+        function showPollManagement() {
+            hideAllContent();
+            document.getElementById('pollManagement').classList.remove('hidden');
+            updateMenuActive('投票管理');
+            if (authToken) {
+                loadPolls();
+            }
+        }
+
+        // 顯示訂單管理
+        function showOrderManagement() {
+            hideAllContent();
+            document.getElementById('orderManagement').classList.remove('hidden');
+            updateMenuActive('訂單管理');
+            if (authToken) {
+                loadOrders();
+            }
+        }
+
+        // 顯示留言管理
+        function showCommentManagement() {
+            hideAllContent();
+            document.getElementById('commentManagement').classList.remove('hidden');
+            updateMenuActive('留言管理');
+            // 檢查是否已登入再載入留言
+            if (authToken) {
+                loadComments();
+            }
+        }
+
+        // 顯示市集管理
+        function showMarketManagement() {
+            hideAllContent();
+            document.getElementById('marketManagement').style.display = 'block';
+            updateMenuActive('市集管理');
+            // 檢查是否已登入再載入市集商品
+            if (authToken) {
+                loadMarketItems();
+            }
+        }
+
+        // 載入報修資料
+        async function loadRepairs(page = 0) {
+            if (!authToken) return;
+
+            setRepairLoading(true);
+            hideRepairMessages();
+
+            try {
+                const params = new URLSearchParams({
+                    page: page,
+                    size: pageSize
+                });
+
+                // 添加篩選條件
+                const statusFilter = document.getElementById('statusFilter').value;
+                const categoryFilter = document.getElementById('categoryFilter').value;
+                const startDate = document.getElementById('startDate').value;
+                const endDate = document.getElementById('endDate').value;
+                const searchKeyword = document.getElementById('searchKeyword').value;
+
+                if (statusFilter) params.append('status', statusFilter);
+                if (categoryFilter) params.append('category', categoryFilter);
+                if (startDate) params.append('startDate', startDate);
+                if (endDate) params.append('endDate', endDate);
+                if (searchKeyword) params.append('keyword', searchKeyword);
+
+                const response = await fetch(`${API_BASE_URL}/api/repairs/admin/all?${params}`, {
+                    method: 'GET',
+                    mode: 'cors',
+                    credentials: 'include',
+                    headers: {
+                        'Authorization': `Bearer ${authToken}`
+                    }
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+
+                const result = await response.json();
+                
+                if (result.success) {
+                    displayRepairs(result.data.content || []);
+                    updatePagination(result.data);
+                    currentPage = page;
+                } else {
+                    showRepairError(result.message || '載入報修資料失敗');
+                }
+            } catch (error) {
+                console.error('載入報修資料錯誤:', error);
+                showRepairError('載入報修資料時發生錯誤');
+            } finally {
+                setRepairLoading(false);
+            }
+        }
+
+        // 顯示報修資料
+        function displayRepairs(repairs) {
+            const tbody = document.getElementById('repairTableBody');
+            
+            if (repairs.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="7" style="text-align: center; padding: 40px; color: #666;">
+                            📝 暫無報修資料
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = repairs.map(repair => {
+                // 獲取報修者資訊 (優先使用 user 物件，次選 createdBy)
+                let userDisplay = '未知使用者';
+                let studentId = '';
+                
+                if (repair.user) {
+                    // 使用新的 user 物件
+                    const displayName = repair.user.realName || repair.user.username || '未知使用者';
+                    studentId = repair.user.studentId || '';
+                    userDisplay = displayName;
+                } else if (repair.createdBy) {
+                    // 回退到 createdBy 欄位
+                    userDisplay = repair.createdBy;
+                    studentId = repair.createdBy; // 假設 createdBy 就是學號
+                }
+                
+                return `
+                    <tr>
+                        <td>
+                            ${userDisplay}
+                            ${studentId ? `<br><small style="color: #666;">(${studentId})</small>` : ''}
+                        </td>
+                        <td>${repair.category || repair.type || '一般報修'}</td>
+                        <td>${repair.location || repair.title || '無標題'}</td>
+                        <td>
+                            <div style="max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" 
+                                 title="${repair.description || '無描述'}">
+                                ${repair.description || '無描述'}
+                            </div>
+                        </td>
+                        <td>
+                            <span class="status-badge ${getStatusClass(repair.status)}">
+                                ${getStatusText(repair.status)}
+                            </span>
+                        </td>
+                        <td>${formatDateTime(repair.createdAt || repair.createTime)}</td>
+                        <td>
+                            <div class="action-buttons">
+                                <button class="btn-action btn-view" onclick="viewRepair(${repair.repairId || repair.id})" title="查看詳情">
+                                    👁️
+                                </button>
+                                <button class="btn-action btn-edit" onclick="editRepairStatus(${repair.repairId || repair.id}, '${repair.status}')" title="處理">
+                                    ✏️
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // 獲取狀態樣式類別
+        function getStatusClass(status) {
+            const statusMap = {
+                'PENDING': 'status-pending',
+                'IN_PROGRESS': 'status-processing',
+                'COMPLETED': 'status-completed',
+                'CANCELLED': 'status-cancelled'
+            };
+            return statusMap[status] || 'status-pending';
+        }
+
+        // 獲取狀態文字
+        function getStatusText(status) {
+            const statusMap = {
+                'PENDING': '待處理',
+                'IN_PROGRESS': '處理中',
+                'COMPLETED': '已完成',
+                'CANCELLED': '已取消'
+            };
+            return statusMap[status] || '未知狀態';
+        }
+
+        // 格式化日期時間
+        function formatDateTime(dateString) {
+            if (!dateString) return '未知時間';
+            const date = new Date(dateString);
+            return date.toLocaleString('zh-TW', {
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        }
+
+        // 更新分頁
+        function updatePagination(pageData) {
+            const pagination = document.getElementById('repairPagination');
+            
+            if (!pageData || pageData.totalPages <= 1) {
+                pagination.innerHTML = '';
+                return;
+            }
+
+            totalPages = pageData.totalPages;
+            currentPage = pageData.number;
+
+            let paginationHTML = '';
+
+            // 上一頁
+            paginationHTML += `
+                <button ${currentPage === 0 ? 'disabled' : ''} onclick="loadRepairs(${currentPage - 1})">
+                    上一頁
+                </button>
+            `;
+
+            // 頁碼
+            const startPage = Math.max(0, currentPage - 2);
+            const endPage = Math.min(totalPages - 1, currentPage + 2);
+
+            for (let i = startPage; i <= endPage; i++) {
+                paginationHTML += `
+                    <button ${i === currentPage ? 'class="active"' : ''} onclick="loadRepairs(${i})">
+                        ${i + 1}
+                    </button>
+                `;
+            }
+
+            // 下一頁
+            paginationHTML += `
+                <button ${currentPage === totalPages - 1 ? 'disabled' : ''} onclick="loadRepairs(${currentPage + 1})">
+                    下一頁
+                </button>
+            `;
+
+            pagination.innerHTML = paginationHTML;
+        }
+
+        // 篩選報修
+        function filterRepairs() {
+            loadRepairs(0); // 重置到第一頁
+        }
+
+        // 重置篩選器
+        function resetFilters() {
+            document.getElementById('statusFilter').value = '';
+            document.getElementById('categoryFilter').value = '';
+            document.getElementById('startDate').value = '';
+            document.getElementById('endDate').value = '';
+            document.getElementById('searchKeyword').value = '';
+            loadRepairs(0); // 重新載入所有資料
+        }
+
+        // 查看報修詳情
+        function viewRepair(repairId) {
+            alert(`查看報修詳情功能開發中... (ID: ${repairId})`);
+        }
+
+        // 編輯報修狀態
+        function editRepairStatus(repairId, currentStatus) {
+            const newStatus = prompt(`請選擇新狀態 (目前: ${getStatusText(currentStatus)}):\n\nPENDING - 待處理\nIN_PROGRESS - 處理中\nCOMPLETED - 已完成\nCANCELLED - 已取消`, currentStatus);
+            
+            if (newStatus && newStatus !== currentStatus) {
+                updateRepairStatus(repairId, newStatus);
+            }
+        }
+
+        // 更新報修狀態
+        async function updateRepairStatus(repairId, newStatus) {
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/repairs/${repairId}/status`, {
+                    method: 'PUT',
+                    mode: 'cors',
+                    credentials: 'include',
+                    headers: {
+                        'Authorization': `Bearer ${authToken}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ status: newStatus })
+                });
+
+                if (response.ok) {
+                    const result = await response.json();
+                    if (result.success) {
+                        showRepairSuccess('狀態更新成功');
+                        loadRepairs(currentPage); // 重新載入當前頁
+                    } else {
+                        showRepairError(result.message || '狀態更新失敗');
+                    }
+                } else {
+                    showRepairError('狀態更新失敗');
+                }
+            } catch (error) {
+                console.error('更新狀態錯誤:', error);
+                showRepairError('更新狀態時發生錯誤');
+            }
+        }
+
+        // 其他功能頁面（暫時顯示權限不足）
+        function showUserManagement() {
+            hideAllContent();
+            document.getElementById('userManagement').classList.remove('hidden');
+            updateMenuActive('使用者管理');
+        }
+
+        function showSystemSettings() {
+            hideAllContent();
+            document.getElementById('systemSettings').classList.remove('hidden');
+            updateMenuActive('系統設定');
+        }
+
+        function showReports() {
+            hideAllContent();
+            document.getElementById('reports').classList.remove('hidden');
+            updateMenuActive('報表統計');
+        }
+
+        // 隱藏所有內容
+        function hideAllContent() {
+            document.getElementById('repairManagement').classList.add('hidden');
+            document.getElementById('pollManagement').classList.add('hidden');
+            document.getElementById('orderManagement').classList.add('hidden');
+            document.getElementById('commentManagement').classList.add('hidden');
+            document.getElementById('marketManagement').style.display = 'none';
+            document.getElementById('userManagement').classList.add('hidden');
+            document.getElementById('systemSettings').classList.add('hidden');
+            document.getElementById('reports').classList.add('hidden');
+        }
+
+        // 更新選單活動狀態
+        function updateMenuActive(activeMenu) {
+            document.querySelectorAll('.menu-item').forEach(item => {
+                item.classList.remove('active');
+                if (item.textContent.includes(activeMenu)) {
+                    item.classList.add('active');
+                }
+            });
+        }
+
+        // 工具函數
+        function setLoading(loading) {
+            const loginBtn = document.getElementById('loginBtn');
+            loginBtn.disabled = loading;
+            loginBtn.textContent = loading ? '登入中...' : '登入管理系統';
+        }
+
+        function setRepairLoading(loading) {
+            document.getElementById('repairLoading').classList.toggle('hidden', !loading);
+        }
+
+        function showError(elementId, message) {
+            const element = document.getElementById(elementId);
+            element.textContent = message;
+            element.classList.remove('hidden');
+        }
+
+        function showSuccess(elementId, message) {
+            const element = document.getElementById(elementId);
+            element.textContent = message;
+            element.classList.remove('hidden');
+        }
+
+        function showRepairError(message) {
+            showError('repairError', message);
+        }
+
+        function showRepairSuccess(message) {
+            showSuccess('repairSuccess', message);
+        }
+
+        function hideMessages() {
+            document.querySelectorAll('.error-message, .success-message').forEach(el => {
+                el.classList.add('hidden');
+            });
+        }
+
+        function hideRepairMessages() {
+            document.getElementById('repairError').classList.add('hidden');
+            document.getElementById('repairSuccess').classList.add('hidden');
+        }
+
+        // === 投票管理功能 ===
+
+        // 載入投票資料
+        async function loadPolls(page = 0) {
+            if (!authToken) return;
+
+            setPollLoading(true);
+            hidePollMessages();
+
+            try {
+                const params = new URLSearchParams({
+                    page: page,
+                    size: pageSize
+                });
+
+                // 添加狀態篩選
+                const statusFilter = document.querySelector('input[name="pollStatusFilter"]:checked')?.value;
+                if (statusFilter) {
+                    params.append('status', statusFilter === 'active' ? 'ACTIVE' : 'STOPPED');
+                }
+
+                console.log('正在呼叫投票API:', `${API_BASE_URL}/api/polls?${params}`);
+                console.log('使用Token:', authToken);
+
+                const response = await fetch(`${API_BASE_URL}/api/polls?${params}`, {
+                    method: 'GET',
+                    mode: 'cors',
+                    credentials: 'include',
+                    headers: {
+                        'Authorization': `Bearer ${authToken}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                console.log('API響應狀態:', response.status);
+                const responseText = await response.text();
+                console.log('API響應內容:', responseText);
+
+                if (!response.ok) {
+                    let errorData;
+                    try {
+                        errorData = JSON.parse(responseText);
+                        throw new Error(errorData.message || `HTTP error! status: ${response.status}`);
+                    } catch (parseError) {
+                        throw new Error(`HTTP error! status: ${response.status}, response: ${responseText}`);
+                    }
+                }
+
+                const result = JSON.parse(responseText);
+                
+                if (result.success) {
+                    displayPolls(result.data.content || []);
+                    // updatePollPagination(result.data);
+                } else {
+                    showPollError(result.message || '載入投票資料失敗');
+                }
+            } catch (error) {
+                console.error('載入投票資料錯誤:', error);
+                if (error.message.includes('未授權') || error.message.includes('權限不足')) {
+                    showPollError('權限不足，請確認管理員帳號權限');
+                } else {
+                    showPollError(`載入投票資料時發生錯誤: ${error.message}`);
+                }
+            } finally {
+                setPollLoading(false);
+            }
+        }
+
+        // 顯示投票資料
+        function displayPolls(polls) {
+            const tbody = document.getElementById('pollTableBody');
+            
+            if (polls.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="7" style="text-align: center; padding: 40px; color: #666;">
+                            🗳️ 暫無投票資料
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = polls.map(poll => `
+                <tr>
+                    <td>${poll.title || '無標題'}</td>
+                    <td>${poll.type || '一般投票'}</td>
+                    <td>
+                        <span class="status-badge ${poll.status === 'ACTIVE' ? 'status-processing' : 'status-completed'}">
+                            ${poll.status === 'ACTIVE' ? '進行中' : '已停止'}
+                        </span>
+                    </td>
+                    <td>${formatDateTime(poll.startTime)}</td>
+                    <td>${formatDateTime(poll.endTime)}</td>
+                    <td>${poll.participantCount || 0}</td>
+                    <td>
+                        <div class="action-buttons">
+                            <button class="btn-action btn-view" onclick="viewPoll(${poll.id})" title="查看詳情">
+                                👁️
+                            </button>
+                            <button class="btn-action btn-edit" onclick="editPoll(${poll.id})" title="編輯">
+                                ✏️
+                            </button>
+                            <button class="btn-action btn-delete" onclick="deletePoll(${poll.id})" title="刪除">
+                                🗑️
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // 篩選投票
+        function filterPolls() {
+            loadPolls(0);
+        }
+
+        // 重新整理投票
+        function refreshPolls() {
+            loadPolls(0);
+        }
+
+        // 查看投票詳情
+        async function viewPoll(pollId) {
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/polls/${pollId}`, {
+                    method: 'GET',
+                    mode: 'cors',
+                    credentials: 'include',
+                    headers: {
+                        'Authorization': `Bearer ${authToken}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+
+                const result = await response.json();
+                if (result.success) {
+                    await showPollDetailsModal(result.data);
+                } else {
+                    alert('載入投票詳情失敗: ' + result.message);
+                }
+            } catch (error) {
+                console.error('載入投票詳情錯誤:', error);
+                alert('載入投票詳情時發生錯誤');
+            }
+        }
+
+        // 顯示投票詳情對話框
+        async function showPollDetailsModal(poll) {
+            // 創建模態對話框內容
+            let optionsHtml = '';
+            if (poll.options && poll.options.length > 0) {
+                for (const option of poll.options) {
+                    let imageHtml = '';
+                    if (option.imageUrl) {
+                        try {
+                            const imageBase64 = await getImageBase64(option.imageUrl);
+                            if (imageBase64) {
+                                imageHtml = `<img src="${imageBase64}" alt="選項圖片" style="max-width: 200px; max-height: 150px; object-fit: cover; border-radius: 4px; margin-top: 10px;">`;
+                            }
+                        } catch (error) {
+                            console.warn('載入選項圖片失敗:', option.imageUrl, error);
+                        }
+                    }
+                    
+                    optionsHtml += `
+                        <div style="border: 1px solid #e0e0e0; padding: 15px; margin-bottom: 10px; border-radius: 8px;">
+                            <h4 style="margin: 0 0 10px 0;">${option.optionText}</h4>
+                            <p style="margin: 0; color: #666;">投票數: ${option.voteCount || 0}</p>
+                            ${imageHtml}
+                        </div>
+                    `;
+                }
+            }
+
+            const modalHtml = `
+                <div id="pollDetailsModal" class="modal">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h3>投票詳情</h3>
+                            <span class="modal-close" onclick="closePollDetailsModal()">&times;</span>
+                        </div>
+                        <div style="padding: 20px;">
+                            <h2>${poll.title}</h2>
+                            <p><strong>類型:</strong> ${poll.type || '一般投票'}</p>
+                            <p><strong>狀態:</strong> ${poll.status === 'ACTIVE' ? '進行中' : '已停止'}</p>
+                            <p><strong>描述:</strong> ${poll.description || '無描述'}</p>
+                            <p><strong>開始時間:</strong> ${formatDateTime(poll.startTime)}</p>
+                            <p><strong>結束時間:</strong> ${formatDateTime(poll.endTime)}</p>
+                            <p><strong>參與人數:</strong> ${poll.participantCount || 0}</p>
+                            <h3>投票選項:</h3>
+                            ${optionsHtml}
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" onclick="closePollDetailsModal()" class="btn-cancel">關閉</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            // 移除已存在的模態對話框
+            const existingModal = document.getElementById('pollDetailsModal');
+            if (existingModal) {
+                existingModal.remove();
+            }
+
+            // 添加新的模態對話框
+            document.body.insertAdjacentHTML('beforeend', modalHtml);
+        }
+
+        // 關閉投票詳情對話框
+        function closePollDetailsModal() {
+            const modal = document.getElementById('pollDetailsModal');
+            if (modal) {
+                modal.remove();
+            }
+        }
+
+        // 編輯投票
+        function editPoll(pollId) {
+            alert(`編輯投票功能開發中... (ID: ${pollId})`);
+        }
+
+        // 刪除投票
+        async function deletePoll(pollId) {
+            if (!confirm('確定要刪除這個投票嗎？')) {
+                return;
+            }
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/polls/${pollId}`, {
+                    method: 'DELETE',
+                    mode: 'cors',
+                    credentials: 'include',
+                    headers: {
+                        'Authorization': `Bearer ${authToken}`
+                    }
+                });
+
+                if (response.ok) {
+                    alert('投票刪除成功');
+                    loadPolls(0); // 重新載入投票列表
+                } else {
+                    const result = await response.json();
+                    alert('刪除失敗: ' + (result.message || '未知錯誤'));
+                }
+            } catch (error) {
+                console.error('刪除投票錯誤:', error);
+                alert('刪除投票時發生錯誤');
+            }
+        }
+
+        // 顯示建立投票對話框
+        function showCreatePollModal() {
+            document.getElementById('createPollModal').classList.remove('hidden');
+            resetCreatePollForm();
+        }
+
+        // 隱藏建立投票對話框
+        function hideCreatePollModal() {
+            document.getElementById('createPollModal').classList.add('hidden');
+            resetCreatePollForm();
+        }
+
+        // 重置建立投票表單
+        function resetCreatePollForm() {
+            document.getElementById('createPollForm').reset();
+            
+            // 重置投票選項 - 使用新的結構包含圖片上傳
+            const optionsContainer = document.getElementById('pollOptions');
+            optionsContainer.innerHTML = `
+                <div class="option-row">
+                    <div class="option-content">
+                        <input type="text" name="options" placeholder="選項 1" required>
+                        <div class="option-image-section">
+                            <label class="image-upload-label">
+                                <span>📷 選擇圖片</span>
+                                <input type="file" name="optionImages" accept="image/*" onchange="previewOptionImage(this)">
+                            </label>
+                            <div class="image-preview" style="display: none;">
+                                <img src="" alt="預覽圖片">
+                                <button type="button" onclick="removeOptionImage(this)" class="btn-remove-image">✕</button>
+                            </div>
+                        </div>
+                    </div>
+                    <button type="button" onclick="removeOption(this)" class="btn-remove-option">✕</button>
+                </div>
+                <div class="option-row">
+                    <div class="option-content">
+                        <input type="text" name="options" placeholder="選項 2" required>
+                        <div class="option-image-section">
+                            <label class="image-upload-label">
+                                <span>📷 選擇圖片</span>
+                                <input type="file" name="optionImages" accept="image/*" onchange="previewOptionImage(this)">
+                            </label>
+                            <div class="image-preview" style="display: none;">
+                                <img src="" alt="預覽圖片">
+                                <button type="button" onclick="removeOptionImage(this)" class="btn-remove-image">✕</button>
+                            </div>
+                        </div>
+                    </div>
+                    <button type="button" onclick="removeOption(this)" class="btn-remove-option">✕</button>
+                </div>
+            `;
+            
+            // 設置默認時間
+            const now = new Date();
+            const tomorrow = new Date(now.getTime() + 24 * 60 * 60 * 1000);
+            
+            document.getElementById('startTime').value = formatDateTimeForInput(now);
+            document.getElementById('endTime').value = formatDateTimeForInput(tomorrow);
+            
+            hideCreatePollMessages();
+        }
+
+        // 新增投票選項
+        function addOption() {
+            const optionsContainer = document.getElementById('pollOptions');
+            const optionCount = optionsContainer.children.length + 1;
+            
+            const optionRow = document.createElement('div');
+            optionRow.className = 'option-row';
+            optionRow.innerHTML = `
+                <div class="option-content">
+                    <input type="text" name="options" placeholder="選項 ${optionCount}" required>
+                    <div class="option-image-section">
+                        <label class="image-upload-label">
+                            <span>📷 選擇圖片</span>
+                            <input type="file" name="optionImages" accept="image/*" onchange="previewOptionImage(this)">
+                        </label>
+                        <div class="image-preview" style="display: none;">
+                            <img src="" alt="預覽圖片">
+                            <button type="button" onclick="removeOptionImage(this)" class="btn-remove-image">✕</button>
+                        </div>
+                    </div>
+                </div>
+                <button type="button" onclick="removeOption(this)" class="btn-remove-option">✕</button>
+            `;
+            
+            optionsContainer.appendChild(optionRow);
+        }
+
+        // 移除投票選項
+        function removeOption(button) {
+            const optionsContainer = document.getElementById('pollOptions');
+            if (optionsContainer.children.length > 2) {
+                button.parentElement.remove();
+                
+                // 重新編號選項
+                const options = optionsContainer.querySelectorAll('input[name="options"]');
+                options.forEach((input, index) => {
+                    input.placeholder = `選項 ${index + 1}`;
+                });
+            } else {
+                showCreatePollError('至少需要兩個選項');
+            }
+        }
+
+        // 預覽選項圖片
+        function previewOptionImage(input) {
+            const file = input.files[0];
+            if (file) {
+                // 檢查文件大小 (5MB 限制)
+                if (file.size > 5 * 1024 * 1024) {
+                    showCreatePollError('圖片大小不能超過 5MB');
+                    input.value = '';
+                    return;
+                }
+
+                // 檢查文件類型
+                if (!file.type.startsWith('image/')) {
+                    showCreatePollError('請選擇有效的圖片文件');
+                    input.value = '';
+                    return;
+                }
+
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const optionRow = input.closest('.option-row');
+                    const preview = optionRow.querySelector('.image-preview');
+                    const img = preview.querySelector('img');
+                    const uploadLabel = optionRow.querySelector('.image-upload-label');
+                    
+                    img.src = e.target.result;
+                    preview.style.display = 'block';
+                    uploadLabel.style.display = 'none';
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        // 移除選項圖片
+        function removeOptionImage(button) {
+            const optionRow = button.closest('.option-row');
+            const preview = optionRow.querySelector('.image-preview');
+            const uploadLabel = optionRow.querySelector('.image-upload-label');
+            const fileInput = optionRow.querySelector('input[type="file"]');
+            
+            // 清除文件輸入和預覽
+            fileInput.value = '';
+            preview.style.display = 'none';
+            uploadLabel.style.display = 'block';
+            preview.querySelector('img').src = '';
+        }
+
+        // 提交建立投票
+        async function submitCreatePoll() {
+            try {
+                console.log('開始建立投票...');
+                console.log('當前authToken:', authToken);
+                
+                // 檢查認證狀態
+                if (!authToken) {
+                    showCreatePollError('請先登入再建立投票');
+                    return;
+                }
+                
+                const formData = await collectCreatePollData();
+                console.log('收集到的表單資料:', formData);
+                
+                if (!formData || !validateCreatePollData(formData)) {
+                    console.log('表單驗證失敗');
+                    return;
+                }
+
+                console.log('準備發送請求到:', `${API_BASE_URL}/api/polls`);
+                
+                const response = await fetch(`${API_BASE_URL}/api/polls`, {
+                    method: 'POST',
+                    mode: 'cors',
+                    credentials: 'include',
+                    headers: {
+                        'Authorization': `Bearer ${authToken}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(formData)
+                });
+
+                console.log('API回應狀態:', response.status);
+                console.log('回應headers:', response.headers);
+
+                if (!response.ok) {
+                    const errorText = await response.text();
+                    console.error('API錯誤回應:', errorText);
+                    
+                    // 嘗試解析錯誤回應為JSON
+                    try {
+                        const errorJson = JSON.parse(errorText);
+                        if (errorJson.message) {
+                            throw new Error(errorJson.message);
+                        }
+                    } catch (parseError) {
+                        // 如果無法解析為JSON，使用原始錯誤文本
+                        console.error('無法解析錯誤回應:', parseError);
+                    }
+                    
+                    throw new Error(`HTTP error! status: ${response.status}, response: ${errorText}`);
+                }
+
+                const result = await response.json();
+                console.log('API回應結果:', result);
+                
+                if (result.success) {
+                    showCreatePollSuccess('投票建立成功！');
+                    setTimeout(() => {
+                        hideCreatePollModal();
+                        loadPolls(0);
+                    }, 1500);
+                } else {
+                    showCreatePollError(result.message || '建立投票失敗');
+                }
+            } catch (error) {
+                console.error('建立投票錯誤詳情:', error);
+                console.error('錯誤訊息:', error.message);
+                console.error('錯誤堆疊:', error.stack);
+                
+                // 根據不同的錯誤類型提供更具體的錯誤訊息
+                if (error.message.includes('Failed to fetch')) {
+                    showCreatePollError('無法連接到後端服務器，請檢查網路連接');
+                } else if (error.message.includes('401')) {
+                    showCreatePollError('認證失敗，請重新登入');
+                } else if (error.message.includes('403')) {
+                    showCreatePollError('權限不足，請確認您有管理員權限');
+                } else if (error.message.includes('400')) {
+                    showCreatePollError('請求格式錯誤，請檢查表單輸入');
+                } else {
+                    showCreatePollError(`建立投票時發生錯誤: ${error.message}`);
+                }
+            }
+        }
+
+        // 收集建立投票表單資料
+        async function collectCreatePollData() {
+            const form = document.getElementById('createPollForm');
+            const formData = new FormData(form);
+            
+            // 收集選項和圖片
+            const optionRows = document.querySelectorAll('#pollOptions .option-row');
+            console.log('找到的選項行數:', optionRows.length);
+            const options = [];
+            
+            for (let i = 0; i < optionRows.length; i++) {
+                const row = optionRows[i];
+                
+                const textInput = row.querySelector('input[name="options"]');
+                const fileInput = row.querySelector('input[type="file"]');
+                
+                if (!textInput) {
+                    console.error(`選項 ${i + 1} 找不到文本輸入元素`);
+                    continue;
+                }
+                
+                const optionText = textInput.value.trim();
+                if (optionText === '') continue;
+                
+                const option = { optionText: optionText };
+                
+                // 處理圖片 - 改為上傳文件並儲存文件名
+                if (fileInput && fileInput.files && fileInput.files[0]) {
+                    console.log(`選項 ${i + 1} 有圖片文件:`, fileInput.files[0].name);
+                    try {
+                        const uploadResult = await uploadImageFile(fileInput.files[0]);
+                        option.imageUrl = uploadResult.newFileName; // 儲存文件名而不是 Base64
+                        console.log(`選項 ${i + 1} 圖片上傳成功:`, uploadResult.newFileName);
+                    } catch (error) {
+                        console.error('圖片上傳失敗:', error);
+                        showCreatePollError(`選項 ${i + 1} 的圖片上傳失敗: ${error.message}`);
+                        return null;
+                    }
+                }
+                
+                options.push(option);
+            }
+            
+            // 收集參與對象
+            const allowedRoles = Array.from(document.querySelectorAll('input[name="roles"]:checked'))
+                .map(input => input.value);
+            
+            // 檢查是否匿名投票
+            const isAnonymous = formData.get('isAnonymous') === 'true';
+            
+            // 轉換投票類型
+            let pollType = formData.get('pollType') || 'SINGLE';
+            if (pollType === 'SINGLE') {
+                pollType = 'GENERAL';  // 映射到後端期望的類型
+            }
+            
+            return {
+                title: formData.get('pollTitle'),
+                type: pollType,
+                description: formData.get('pollDescription') || '',
+                startDate: formatDateTimeForAPI(formData.get('startTime')),    // 格式化時間
+                endDate: formatDateTimeForAPI(formData.get('endTime')),        // 格式化時間
+                requireLogin: !isAnonymous,              // 與 isAnonymous 相反
+                allowMultipleVotes: false,               // 預設不允許多選
+                maxParticipants: null,                   // 不限制參與人數
+                options: options                         // 使用轉換後的格式
+            };
+        }
+
+        // 格式化日期時間給API使用
+        function formatDateTimeForAPI(dateTimeString) {
+            if (!dateTimeString) return null;
+            
+            // 如果已經包含秒數，直接返回
+            if (dateTimeString.includes(':') && dateTimeString.split(':').length === 3) {
+                return dateTimeString;
+            }
+            
+            // 如果只有小時和分鐘，添加秒數
+            if (dateTimeString.includes(':') && dateTimeString.split(':').length === 2) {
+                return dateTimeString + ':00';
+            }
+            
+            return dateTimeString;
+        }
+
+        // 上傳圖片文件到服務器
+        async function uploadImageFile(file) {
+            const formData = new FormData();
+            formData.append('file', file);
+
+            const response = await fetch(`${API_BASE_URL}/api/files/upload`, {
+                method: 'POST',
+                mode: 'cors',
+                credentials: 'include',
+                headers: {
+                    'Authorization': `Bearer ${authToken}`
+                },
+                body: formData
+            });
+
+            if (!response.ok) {
+                const errorData = await response.json();
+                throw new Error(errorData.message || '文件上傳失敗');
+            }
+
+            const result = await response.json();
+            if (!result.success) {
+                throw new Error(result.message || '文件上傳失敗');
+            }
+
+            return result.data;
+        }
+
+        // 從服務器獲取圖片的 Base64 數據
+        async function getImageBase64(fileName) {
+            if (!fileName) return null;
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/files/image/${fileName}`, {
+                    method: 'GET',
+                    mode: 'cors',
+                    credentials: 'include',
+                    headers: {
+                        'Authorization': `Bearer ${authToken}`
+                    }
+                });
+
+                if (!response.ok) {
+                    console.warn('無法載入圖片:', fileName);
+                    return null;
+                }
+
+                const result = await response.json();
+                return result.success ? result.data : null;
+            } catch (error) {
+                console.warn('載入圖片失敗:', fileName, error);
+                return null;
+            }
+        }
+
+        // 將文件轉換為 Base64 (保留用於預覽)
+        function convertFileToBase64(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => resolve(reader.result);
+                reader.onerror = error => reject(error);
+                reader.readAsDataURL(file);
+            });
+        }
+
+        // 驗證建立投票資料
+        function validateCreatePollData(data) {
+            if (!data.title || data.title.trim() === '') {
+                showCreatePollError('請輸入投票標題');
+                return false;
+            }
+            
+            if (data.options.length < 2) {
+                showCreatePollError('至少需要兩個投票選項');
+                return false;
+            }
+            
+            if (data.startDate && data.endDate && new Date(data.startDate) >= new Date(data.endDate)) {
+                showCreatePollError('結束時間必須晚於開始時間');
+                return false;
+            }
+            
+            return true;
+        }
+
+        // 投票操作功能
+        function viewPoll(pollId) {
+            alert(`查看投票詳情功能開發中... (ID: ${pollId})`);
+        }
+
+        function editPoll(pollId) {
+            alert(`編輯投票功能開發中... (ID: ${pollId})`);
+        }
+
+        function deletePoll(pollId) {
+            if (confirm('確定要刪除這個投票嗎？此操作無法復原。')) {
+                alert(`刪除投票功能開發中... (ID: ${pollId})`);
+            }
+        }
+
+        // 格式化日期時間為輸入框格式
+        function formatDateTimeForInput(date) {
+            const year = date.getFullYear();
+            const month = String(date.getMonth() + 1).padStart(2, '0');
+            const day = String(date.getDate()).padStart(2, '0');
+            const hours = String(date.getHours()).padStart(2, '0');
+            const minutes = String(date.getMinutes()).padStart(2, '0');
+            
+            return `${year}-${month}-${day}T${hours}:${minutes}`;
+        }
+
+        // 投票相關工具函數
+        function setPollLoading(loading) {
+            document.getElementById('pollLoading').classList.toggle('hidden', !loading);
+        }
+
+        function showPollError(message) {
+            showError('pollError', message);
+        }
+
+        function showPollSuccess(message) {
+            showSuccess('pollSuccess', message);
+        }
+
+        function hidePollMessages() {
+            document.getElementById('pollError').classList.add('hidden');
+            document.getElementById('pollSuccess').classList.add('hidden');
+        }
+
+        function showCreatePollError(message) {
+            showError('createPollError', message);
+        }
+
+        function showCreatePollSuccess(message) {
+            showSuccess('createPollSuccess', message);
+        }
+
+        function hideCreatePollMessages() {
+            document.getElementById('createPollError').classList.add('hidden');
+            document.getElementById('createPollSuccess').classList.add('hidden');
+        }
+
+        // ============ 留言管理功能 ============
+        let currentCommentPage = 0;
+        let commentPageSize = 10;
+        let totalCommentPages = 0;
+
+        // 載入留言列表
+        async function loadComments(page = 0) {
+            // 檢查是否已登入
+            if (!authToken) {
+                showCommentError('請先登入');
+                return;
+            }
+
+            currentCommentPage = page;
+            setCommentLoading(true);
+
+            try {
+                const keyword = document.getElementById('commentKeyword').value.trim();
+                const postStatus = document.getElementById('commentStatusFilter').value;
+                const sortBy = document.getElementById('commentSortBy').value;
+                const sortOrder = document.getElementById('commentSortOrder').value;
+                const daysLimit = parseInt(document.getElementById('commentDaysLimit').value);
+
+                const requestBody = {
+                    keyword: keyword || null,
+                    sortBy: sortBy,
+                    sortOrder: sortOrder,
+                    page: page,
+                    size: commentPageSize,
+                    daysLimit: daysLimit,
+                    postStatus: postStatus ? parseInt(postStatus) : null
+                };
+
+                const response = await fetch(`${API_BASE_URL}/post/getPosts`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${authToken}`,
+                        'User-Id': '1' // 管理員用戶ID
+                    },
+                    body: JSON.stringify(requestBody)
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+
+                const result = await response.json();
+
+                if (result.success) {
+                    displayComments(result.data.content);
+                    displayCommentPagination(result.data);
+                    totalCommentPages = result.data.totalPages;
+                } else {
+                    showCommentError(result.message || '載入留言失敗');
+                }
+            } catch (error) {
+                console.error('載入留言失敗:', error);
+                // 檢查是否為401錯誤
+                if (error.message.includes('401')) {
+                    showCommentError('認證失敗，請重新登入');
+                } else {
+                    showCommentError('網路錯誤，請稍後再試');
+                }
+            } finally {
+                setCommentLoading(false);
+            }
+        }
+
+        // 顯示留言列表
+        function displayComments(comments) {
+            const container = document.getElementById('commentList');
+            
+            if (!comments || comments.length === 0) {
+                container.innerHTML = '<div class="no-data">目前沒有留言資料</div>';
+                return;
+            }
+
+            let html = '';
+            comments.forEach(comment => {
+                const statusText = ['可留言', '隱藏', '關閉回覆'][comment.postStatus];
+                const statusClass = `status-${comment.postStatus}`;
+                
+                html += `
+                    <div class="comment-item">
+                        <div class="comment-header">
+                            <div class="comment-user-info">
+                                <div class="comment-user-avatar">
+                                    ${comment.userName ? comment.userName.charAt(0) : 'U'}
+                                </div>
+                                <div>
+                                    <div><strong>${comment.userName || '未知用戶'}</strong> (ID: ${comment.userId})</div>
+                                    <div style="font-size: 12px; color: #666;">留言ID: ${comment.postId}</div>
+                                </div>
+                            </div>
+                            <div class="comment-meta">
+                                <div class="comment-status-badge ${statusClass}">${statusText}</div>
+                                <div>${new Date(comment.createTime).toLocaleString()}</div>
+                                ${comment.updateTime && comment.updateTime !== comment.createTime ? 
+                                    `<div style="color: #999;">編輯: ${new Date(comment.updateTime).toLocaleString()}</div>` : ''}
+                            </div>
+                        </div>
+                        
+                        <div class="comment-content">${comment.postContent}</div>
+                        
+                        <div class="comment-stats">
+                            <span>👍 按讚數: ${comment.likeCount}</span>
+                            <span>💬 回覆數: ${comment.replyCount}</span>
+                        </div>
+                        
+                        ${comment.replies && comment.replies.length > 0 ? `
+                            <div class="comment-replies">
+                                <h4 style="margin-bottom: 10px; color: #555;">回覆 (${comment.replies.length})</h4>
+                                ${comment.replies.map(reply => `
+                                    <div class="reply-item">
+                                        <div class="reply-header">
+                                            <span class="reply-user">${reply.userName || '未知用戶'}</span>
+                                            <span class="reply-time">${new Date(reply.createTime).toLocaleString()}</span>
+                                        </div>
+                                        <div class="reply-content">${reply.content}</div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        ` : ''}
+                        
+                        <div class="comment-actions">
+                            ${comment.postStatus === 1 ? 
+                                `<button class="btn-comment-action btn-show" onclick="updateCommentStatus(${comment.postId}, 0)">顯示留言</button>` :
+                                `<button class="btn-comment-action btn-hide" onclick="updateCommentStatus(${comment.postId}, 1)">隱藏留言</button>`
+                            }
+                            ${comment.postStatus === 2 ? 
+                                `<button class="btn-comment-action btn-open-reply" onclick="updateCommentStatus(${comment.postId}, 0)">開放回覆</button>` :
+                                `<button class="btn-comment-action btn-close-reply" onclick="updateCommentStatus(${comment.postId}, 2)">關閉回覆</button>`
+                            }
+                        </div>
+                    </div>
+                `;
+            });
+
+            container.innerHTML = html;
+        }
+
+        // 顯示留言分頁
+        function displayCommentPagination(pageData) {
+            const container = document.getElementById('commentPagination');
+            const currentPage = pageData.page;
+            const totalPages = pageData.totalPages;
+
+            if (totalPages <= 1) {
+                container.innerHTML = '';
+                return;
+            }
+
+            let html = '';
+            
+            // 上一頁
+            if (currentPage > 0) {
+                html += `<button onclick="loadComments(${currentPage - 1})">上一頁</button>`;
+            }
+
+            // 頁碼
+            const startPage = Math.max(0, currentPage - 2);
+            const endPage = Math.min(totalPages - 1, currentPage + 2);
+            
+            for (let i = startPage; i <= endPage; i++) {
+                if (i === currentPage) {
+                    html += `<button class="active">${i + 1}</button>`;
+                } else {
+                    html += `<button onclick="loadComments(${i})">${i + 1}</button>`;
+                }
+            }
+
+            // 下一頁
+            if (currentPage < totalPages - 1) {
+                html += `<button onclick="loadComments(${currentPage + 1})">下一頁</button>`;
+            }
+
+            html += `<span style="margin-left: 20px; color: #666;">
+                        第 ${currentPage + 1} 頁，共 ${totalPages} 頁，總共 ${pageData.totalElements} 條留言
+                     </span>`;
+
+            container.innerHTML = html;
+        }
+
+        // 更新留言狀態
+        async function updateCommentStatus(postId, newStatus) {
+            if (!authToken) {
+                showCommentError('請先登入');
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/post/update`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${authToken}`
+                    },
+                    body: JSON.stringify({
+                        postId: postId,
+                        userId: 1, // 管理員用戶ID
+                        userName: '管理員',
+                        postContent: '', // 不更新內容
+                        postStatus: newStatus
+                    })
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+
+                const result = await response.json();
+
+                if (result.success) {
+                    showCommentSuccess('留言狀態更新成功');
+                    loadComments(currentCommentPage); // 重新載入當前頁面
+                } else {
+                    showCommentError(result.message || '更新留言狀態失敗');
+                }
+            } catch (error) {
+                console.error('更新留言狀態失敗:', error);
+                if (error.message.includes('401')) {
+                    showCommentError('認證失敗，請重新登入');
+                } else {
+                    showCommentError('網路錯誤，請稍後再試');
+                }
+            }
+        }
+
+        // 搜尋留言
+        function searchComments() {
+            loadComments(0);
+        }
+
+        // 重置留言篩選條件
+        function resetCommentFilters() {
+            document.getElementById('commentKeyword').value = '';
+            document.getElementById('commentStatusFilter').value = '';
+            document.getElementById('commentSortBy').value = 'createTime';
+            document.getElementById('commentSortOrder').value = 'desc';
+            document.getElementById('commentDaysLimit').value = '30';
+            loadComments(0);
+        }
+
+        // 設置留言載入狀態
+        function setCommentLoading(isLoading) {
+            const loadingElement = document.getElementById('commentLoading');
+            if (isLoading) {
+                loadingElement.style.display = 'block';
+            } else {
+                loadingElement.style.display = 'none';
+            }
+        }
+
+        // 顯示留言錯誤信息
+        function showCommentError(message) {
+            // 可以添加錯誤顯示邏輯
+            console.error('留言管理錯誤:', message);
+            alert('錯誤: ' + message);
+        }
+
+        // 顯示留言成功信息
+        function showCommentSuccess(message) {
+            // 可以添加成功顯示邏輯
+            console.log('留言管理成功:', message);
+        }
+
+        // ============ 訂單管理功能 ============
+        let currentOrderPage = 0;
+        const orderPageSize = 10;
+
+        // 載入所有訂單
+        async function loadOrders(page = 0) {
+            if (!authToken) {
+                showOrderError('請先登入管理員帳號');
+                return;
+            }
+
+            try {
+                currentOrderPage = page;
+                const statusFilter = document.getElementById('orderStatusFilter').value;
+                let url = `${API_BASE_URL}/api/orders/admin?page=${page}&size=${orderPageSize}`;
+                
+                if (statusFilter) {
+                    url += `&status=${statusFilter}`;
+                }
+
+                console.log('載入訂單資料，URL:', url);
+
+                const response = await fetch(url, {
+                    method: 'GET',
+                    mode: 'cors',
+                    credentials: 'include',
+                    headers: {
+                        'Authorization': `Bearer ${authToken}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                if (response.ok) {
+                    const result = await response.json();
+                    console.log('訂單資料載入成功:', result);
+                    
+                    if (result.success && result.data) {
+                        displayOrders(result.data);
+                        updateOrderPagination(result.data);
+                        updateOrderStats(result.data);
+                    } else {
+                        showOrderError('載入訂單失敗: ' + (result.message || '未知錯誤'));
+                    }
+                } else {
+                    console.error('訂單載入失敗, 狀態碼:', response.status);
+                    showOrderError('載入訂單失敗，請檢查網路連線');
+                }
+            } catch (error) {
+                console.error('載入訂單時發生錯誤:', error);
+                showOrderError('載入訂單時發生錯誤: ' + error.message);
+            }
+        }
+
+        // 顯示訂單列表
+        function displayOrders(pageData) {
+            const tbody = document.getElementById('orderTableBody');
+            tbody.innerHTML = '';
+
+            if (!pageData.content || pageData.content.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="8" style="text-align: center; color: #666; padding: 20px;">
+                            📦 暫無訂單資料
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            pageData.content.forEach(order => {
+                const row = document.createElement('tr');
+                
+                // 格式化日期
+                const orderDate = new Date(order.orderDate).toLocaleDateString('zh-TW');
+                
+                // 格式化狀態
+                const statusText = getOrderStatusText(order.status);
+                const statusClass = getOrderStatusClass(order.status);
+                
+                // 格式化金額
+                const amount = order.totalAmount ? `$${order.totalAmount.toFixed(0)}` : '$0';
+                
+                // 取貨方式
+                const pickupMethod = order.pickupMethod || '未指定';
+                
+                // 訂單項目摘要
+                const itemsSummary = order.items && order.items.length > 0 
+                    ? `${order.items.length}項商品` 
+                    : '無商品';
+
+                row.innerHTML = `
+                    <td>#${order.orderId}</td>
+                    <td>${order.username || '未知用戶'}</td>
+                    <td>${orderDate}</td>
+                    <td><span class="status-badge ${statusClass}">${statusText}</span></td>
+                    <td>${amount}</td>
+                    <td>${pickupMethod}</td>
+                    <td>${itemsSummary}</td>
+                    <td>
+                        <button onclick="viewOrderDetails(${order.orderId})" class="btn-small">查看詳情</button>
+                        <button onclick="updateOrderStatus(${order.orderId})" class="btn-small">更新狀態</button>
+                    </td>
+                `;
+                
+                tbody.appendChild(row);
+            });
+        }
+
+        // 獲取訂單狀態文字
+        function getOrderStatusText(status) {
+            const statusMap = {
+                'PENDING': '待處理',
+                'CONFIRMED': '已確認',
+                'PROCESSING': '處理中',
+                'SHIPPED': '已出貨',
+                'DELIVERED': '已送達',
+                'CANCELLED': '已取消'
+            };
+            return statusMap[status] || status;
+        }
+
+        // 獲取訂單狀態樣式類
+        function getOrderStatusClass(status) {
+            const classMap = {
+                'PENDING': 'status-pending',
+                'CONFIRMED': 'status-confirmed',
+                'PROCESSING': 'status-processing',
+                'SHIPPED': 'status-shipped',
+                'DELIVERED': 'status-delivered',
+                'CANCELLED': 'status-cancelled'
+            };
+            return classMap[status] || 'status-default';
+        }
+
+        // 更新訂單統計
+        function updateOrderStats(pageData) {
+            const totalCount = pageData.totalElements || 0;
+            document.getElementById('totalOrdersCount').textContent = totalCount;
+            
+            // 這裡可以根據需要計算其他統計數據
+            document.getElementById('pendingOrdersCount').textContent = '加載中...';
+            document.getElementById('completedOrdersCount').textContent = '加載中...';
+            document.getElementById('totalOrderAmount').textContent = '加載中...';
+        }
+
+        // 更新訂單分頁
+        function updateOrderPagination(pageData) {
+            const pagination = document.getElementById('orderPagination');
+            pagination.innerHTML = '';
+
+            if (pageData.totalPages <= 1) {
+                return;
+            }
+
+            const currentPage = pageData.number;
+            const totalPages = pageData.totalPages;
+
+            // 上一頁按鈕
+            if (currentPage > 0) {
+                const prevBtn = document.createElement('button');
+                prevBtn.textContent = '上一頁';
+                prevBtn.onclick = () => loadOrders(currentPage - 1);
+                pagination.appendChild(prevBtn);
+            }
+
+            // 頁碼按鈕
+            const startPage = Math.max(0, currentPage - 2);
+            const endPage = Math.min(totalPages - 1, currentPage + 2);
+
+            for (let i = startPage; i <= endPage; i++) {
+                const pageBtn = document.createElement('button');
+                pageBtn.textContent = i + 1;
+                pageBtn.className = i === currentPage ? 'active' : '';
+                pageBtn.onclick = () => loadOrders(i);
+                pagination.appendChild(pageBtn);
+            }
+
+            // 下一頁按鈕
+            if (currentPage < totalPages - 1) {
+                const nextBtn = document.createElement('button');
+                nextBtn.textContent = '下一頁';
+                nextBtn.onclick = () => loadOrders(currentPage + 1);
+                pagination.appendChild(nextBtn);
+            }
+        }
+
+        // 搜尋訂單
+        function searchOrders() {
+            const searchTerm = document.getElementById('orderSearchInput').value.trim();
+            if (searchTerm) {
+                // 這裡可以實現搜尋功能
+                console.log('搜尋訂單:', searchTerm);
+            }
+            loadOrders(0); // 重置到第一頁
+        }
+
+        // 查看訂單詳情
+        function viewOrderDetails(orderId) {
+            alert(`查看訂單 #${orderId} 的詳情\n(功能開發中...)`);
+        }
+
+        // 更新訂單狀態
+        function updateOrderStatus(orderId) {
+            const newStatus = prompt('請輸入新的訂單狀態:\nPENDING: 待處理\nCONFIRMED: 已確認\nPROCESSING: 處理中\nSHIPPED: 已出貨\nDELIVERED: 已送達\nCANCELLED: 已取消');
+            
+            if (newStatus) {
+                console.log(`更新訂單 #${orderId} 狀態為: ${newStatus}`);
+                // 這裡可以實現更新狀態的API調用
+                alert(`訂單狀態更新功能開發中...\n訂單ID: ${orderId}\n新狀態: ${newStatus}`);
+            }
+        }
+
+        // 顯示訂單錯誤信息
+        function showOrderError(message) {
+            console.error('訂單管理錯誤:', message);
+            alert('錯誤: ' + message);
+        }
+
+        // 顯示訂單成功信息
+        function showOrderSuccess(message) {
+            console.log('訂單管理成功:', message);
+        }
+
+        // ============ 市集管理功能 ============
+        let currentMarketPage = 0;
+        const marketPageSize = 10;
+        let currentMarketItem = null;
+
+        // 載入市集商品
+        async function loadMarketItems(page = 0) {
+            if (!authToken) {
+                showMarketError('請先登入管理員帳號');
+                return;
+            }
+
+            try {
+                currentMarketPage = page;
+                const statusFilter = document.getElementById('marketStatusFilter').value;
+                const categoryFilter = document.getElementById('marketCategoryFilter').value;
+                
+                let url = `${API_BASE_URL}/api/market?page=${page}&size=${marketPageSize}`;
+                
+                if (statusFilter) {
+                    url += `&status=${statusFilter}`;
+                }
+                if (categoryFilter) {
+                    url += `&category=${encodeURIComponent(categoryFilter)}`;
+                }
+
+                console.log('載入市集商品，URL:', url);
+
+                const response = await fetch(url, {
+                    method: 'GET',
+                    mode: 'cors',
+                    credentials: 'include',
+                    headers: {
+                        'Authorization': `Bearer ${authToken}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    console.log('市集商品載入成功:', data);
+                    displayMarketItems(data.content || data);
+                    updateMarketPagination(data);
+                } else {
+                    const errorText = await response.text();
+                    console.error('載入市集商品失敗:', errorText);
+                    showMarketError('載入市集商品失敗: ' + errorText);
+                }
+            } catch (error) {
+                console.error('載入市集商品錯誤:', error);
+                showMarketError('載入市集商品時發生錯誤: ' + error.message);
+            }
+        }
+
+        // 顯示市集商品列表
+        function displayMarketItems(items) {
+            const tbody = document.getElementById('marketItemsTableBody');
+            tbody.innerHTML = '';
+
+            if (!items || items.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="8" style="text-align: center; padding: 20px; color: #666;">暫無市集商品資料</td></tr>';
+                return;
+            }
+
+            items.forEach(item => {
+                const row = document.createElement('tr');
+                
+                // 狀態標籤樣式
+                let statusClass = '';
+                let statusText = '';
+                switch(item.status) {
+                    case 'AVAILABLE':
+                        statusClass = 'status-available';
+                        statusText = '可購買';
+                        break;
+                    case 'SOLD':
+                        statusClass = 'status-sold';
+                        statusText = '已售出';
+                        break;
+                    case 'INACTIVE':
+                        statusClass = 'status-inactive';
+                        statusText = '已下架';
+                        break;
+                    default:
+                        statusClass = 'status-unknown';
+                        statusText = item.status || '未知';
+                }
+
+                row.innerHTML = `
+                    <td>
+                        <img src="${item.imageUrl || '/placeholder-image.jpg'}" 
+                             alt="${item.name}" 
+                             style="width: 60px; height: 60px; object-fit: cover; border-radius: 8px; cursor: pointer;"
+                             onclick="showMarketItemDetails(${item.id})"
+                             onerror="this.src='/placeholder-image.jpg'">
+                    </td>
+                    <td>${item.name || 'N/A'}</td>
+                    <td>${item.category || 'N/A'}</td>
+                    <td>NT$ ${item.price || 0}</td>
+                    <td>${item.sellerUsername || item.sellerId || 'N/A'}</td>
+                    <td>${formatDate(item.createdAt)}</td>
+                    <td><span class="status-badge ${statusClass}">${statusText}</span></td>
+                    <td>
+                        <button onclick="showMarketItemDetails(${item.id})" class="btn-info btn-sm">詳情</button>
+                        <button onclick="deleteMarketItem(${item.id})" class="btn-danger btn-sm">刪除</button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        // 更新市集分頁信息
+        function updateMarketPagination(data) {
+            const paginationInfo = document.getElementById('marketPaginationInfo');
+            const pageInfo = document.getElementById('marketPageInfo');
+            const prevBtn = document.getElementById('marketPrevBtn');
+            const nextBtn = document.getElementById('marketNextBtn');
+
+            if (data && typeof data.totalElements !== 'undefined') {
+                const totalItems = data.totalElements;
+                const totalPages = data.totalPages || Math.ceil(totalItems / marketPageSize);
+                const currentPageNum = (data.number || 0) + 1;
+                
+                paginationInfo.textContent = `共 ${totalItems} 個商品`;
+                pageInfo.textContent = `${currentPageNum}/${totalPages}`;
+                
+                prevBtn.disabled = currentPageNum <= 1;
+                nextBtn.disabled = currentPageNum >= totalPages;
+            } else {
+                const totalItems = Array.isArray(data) ? data.length : 0;
+                paginationInfo.textContent = `共 ${totalItems} 個商品`;
+                pageInfo.textContent = '1/1';
+                prevBtn.disabled = true;
+                nextBtn.disabled = true;
+            }
+        }
+
+        // 市集分頁控制
+        function previousMarketPage() {
+            if (currentMarketPage > 0) {
+                loadMarketItems(currentMarketPage - 1);
+            }
+        }
+
+        function nextMarketPage() {
+            loadMarketItems(currentMarketPage + 1);
+        }
+
+        // 篩選市集商品
+        function filterMarketItems() {
+            loadMarketItems(0); // 重置到第一頁
+        }
+
+        // 重新整理市集商品
+        function refreshMarketItems() {
+            loadMarketItems(currentMarketPage);
+        }
+
+        // 顯示市集商品詳情
+        async function showMarketItemDetails(itemId) {
+            if (!authToken) {
+                showMarketError('請先登入管理員帳號');
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/market/${itemId}`, {
+                    method: 'GET',
+                    mode: 'cors',
+                    credentials: 'include',
+                    headers: {
+                        'Authorization': `Bearer ${authToken}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                if (response.ok) {
+                    const item = await response.json();
+                    currentMarketItem = item;
+                    populateMarketItemModal(item);
+                    document.getElementById('marketItemModal').style.display = 'block';
+                } else {
+                    const errorText = await response.text();
+                    console.error('載入商品詳情失敗:', errorText);
+                    showMarketError('載入商品詳情失敗: ' + errorText);
+                }
+            } catch (error) {
+                console.error('載入商品詳情錯誤:', error);
+                showMarketError('載入商品詳情時發生錯誤: ' + error.message);
+            }
+        }
+
+        // 填充市集商品詳情 Modal
+        function populateMarketItemModal(item) {
+            document.getElementById('marketItemImage').src = item.imageUrl || '/placeholder-image.jpg';
+            document.getElementById('marketItemName').textContent = item.name || 'N/A';
+            document.getElementById('marketItemCategory').textContent = item.category || 'N/A';
+            document.getElementById('marketItemPrice').textContent = `NT$ ${item.price || 0}`;
+            document.getElementById('marketItemSeller').textContent = item.sellerUsername || item.sellerId || 'N/A';
+            document.getElementById('marketItemContact').textContent = item.contactInfo || 'N/A';
+            document.getElementById('marketItemDescription').textContent = item.description || '無描述';
+            document.getElementById('marketItemCreatedAt').textContent = formatDate(item.createdAt);
+            
+            // 狀態顯示
+            const statusSpan = document.getElementById('marketItemStatus');
+            let statusText = '';
+            let statusClass = '';
+            
+            switch(item.status) {
+                case 'AVAILABLE':
+                    statusText = '可購買';
+                    statusClass = 'status-available';
+                    break;
+                case 'SOLD':
+                    statusText = '已售出';
+                    statusClass = 'status-sold';
+                    break;
+                case 'INACTIVE':
+                    statusText = '已下架';
+                    statusClass = 'status-inactive';
+                    break;
+                default:
+                    statusText = item.status || '未知';
+                    statusClass = 'status-unknown';
+            }
+            
+            statusSpan.textContent = statusText;
+            statusSpan.className = `status-badge ${statusClass}`;
+            
+            // 設置狀態按鈕
+            const statusBtn = document.getElementById('marketItemStatusBtn');
+            if (item.status === 'AVAILABLE') {
+                statusBtn.textContent = '設為下架';
+                statusBtn.className = 'btn-warning';
+            } else if (item.status === 'INACTIVE') {
+                statusBtn.textContent = '設為上架';
+                statusBtn.className = 'btn-success';
+            } else {
+                statusBtn.textContent = '變更狀態';
+                statusBtn.className = 'btn-warning';
+            }
+        }
+
+        // 隱藏市集商品詳情 Modal
+        function hideMarketItemModal() {
+            document.getElementById('marketItemModal').style.display = 'none';
+            currentMarketItem = null;
+        }
+
+        // 切換商品狀態
+        async function toggleMarketItemStatus() {
+            if (!currentMarketItem || !authToken) {
+                showMarketError('操作失敗，請重新載入頁面');
+                return;
+            }
+
+            const newStatus = currentMarketItem.status === 'AVAILABLE' ? 'INACTIVE' : 'AVAILABLE';
+            
+            if (!confirm(`確定要將商品狀態變更為${newStatus === 'AVAILABLE' ? '上架' : '下架'}嗎？`)) {
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/market/${currentMarketItem.id}/status`, {
+                    method: 'PUT',
+                    mode: 'cors',
+                    credentials: 'include',
+                    headers: {
+                        'Authorization': `Bearer ${authToken}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ status: newStatus })
+                });
+
+                if (response.ok) {
+                    showMarketSuccess('商品狀態更新成功');
+                    hideMarketItemModal();
+                    refreshMarketItems();
+                } else {
+                    const errorText = await response.text();
+                    console.error('更新商品狀態失敗:', errorText);
+                    showMarketError('更新商品狀態失敗: ' + errorText);
+                }
+            } catch (error) {
+                console.error('更新商品狀態錯誤:', error);
+                showMarketError('更新商品狀態時發生錯誤: ' + error.message);
+            }
+        }
+
+        // 刪除商品
+        async function deleteMarketItem(itemId = null) {
+            const targetId = itemId || (currentMarketItem ? currentMarketItem.id : null);
+            
+            if (!targetId || !authToken) {
+                showMarketError('操作失敗，請重新載入頁面');
+                return;
+            }
+
+            if (!confirm('確定要刪除這個商品嗎？此操作無法復原。')) {
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/market/${targetId}`, {
+                    method: 'DELETE',
+                    mode: 'cors',
+                    credentials: 'include',
+                    headers: {
+                        'Authorization': `Bearer ${authToken}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                if (response.ok) {
+                    showMarketSuccess('商品刪除成功');
+                    if (currentMarketItem && currentMarketItem.id === targetId) {
+                        hideMarketItemModal();
+                    }
+                    refreshMarketItems();
+                } else {
+                    const errorText = await response.text();
+                    console.error('刪除商品失敗:', errorText);
+                    showMarketError('刪除商品失敗: ' + errorText);
+                }
+            } catch (error) {
+                console.error('刪除商品錯誤:', error);
+                showMarketError('刪除商品時發生錯誤: ' + error.message);
+            }
+        }
+
+        // 顯示市集錯誤信息
+        function showMarketError(message) {
+            console.error('市集管理錯誤:', message);
+            alert('錯誤: ' + message);
+        }
+
+        // 顯示市集成功信息
+        function showMarketSuccess(message) {
+            console.log('市集管理成功:', message);
+            alert('成功: ' + message);
+        }
+    </script>
+</body>
+</html>

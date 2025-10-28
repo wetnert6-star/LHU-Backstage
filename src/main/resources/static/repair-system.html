@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>龍華科大 - 設備報修系統</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft JhengHei', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: white;
+            padding: 20px 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header h1 {
+            color: #667eea;
+            font-size: 24px;
+        }
+
+        .btn-back {
+            padding: 10px 20px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            text-decoration: none;
+            transition: transform 0.2s;
+        }
+
+        .btn-back:hover {
+            transform: translateY(-2px);
+        }
+
+        .content-grid {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 20px;
+        }
+
+        .card {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .card h2 {
+            color: #333;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #667eea;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .form-group label .required {
+            color: #e74c3c;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .btn-submit {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-submit:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .repairs-list {
+            max-height: 600px;
+            overflow-y: auto;
+        }
+
+        .repair-item {
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+            transition: box-shadow 0.3s;
+        }
+
+        .repair-item:hover {
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .repair-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .repair-no {
+            font-weight: bold;
+            color: #667eea;
+            font-size: 16px;
+        }
+
+        .status-badge {
+            padding: 5px 12px;
+            border-radius: 15px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .status-PENDING {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status-PROCESSING {
+            background: #cce5ff;
+            color: #004085;
+        }
+
+        .status-COMPLETED {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-REJECTED {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .repair-info {
+            font-size: 14px;
+            color: #666;
+            line-height: 1.6;
+        }
+
+        .repair-info strong {
+            color: #333;
+        }
+
+        .alert {
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            display: none;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+        }
+
+        .empty-state svg {
+            width: 100px;
+            height: 100px;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+
+        @media (max-width: 768px) {
+            .content-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔧 設備報修系統</h1>
+            <a href="/lhu/student-dashboard.html" class="btn-back">返回儀表板</a>
+        </div>
+
+        <div class="content-grid">
+            <!-- 左側：報修表單 -->
+            <div class="card">
+                <h2>提交報修申請</h2>
+                
+                <div id="alertBox" class="alert"></div>
+
+                <form id="repairForm">
+                    <div class="form-group">
+                        <label for="location">報修地點 <span class="required">*</span></label>
+                        <input type="text" id="location" placeholder="例如：教學大樓5樓501教室" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="equipmentType">報修類別 <span class="required">*</span></label>
+                        <select id="equipmentType" required>
+                            <option value="">請選擇</option>
+                            <option value="電腦設備">電腦設備</option>
+                            <option value="投影設備">投影設備</option>
+                            <option value="空調設備">空調設備</option>
+                            <option value="照明設備">照明設備</option>
+                            <option value="桌椅設備">桌椅設備</option>
+                            <option value="門窗設備">門窗設備</option>
+                            <option value="網路設備">網路設備</option>
+                            <option value="其他設備">其他設備</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="phone">聯絡方式 <span class="required">*</span></label>
+                        <input type="tel" id="phone" placeholder="請輸入電話或分機號碼" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="description">問題描述 <span class="required">*</span></label>
+                        <textarea id="description" placeholder="請詳細描述設備故障情況..." required></textarea>
+                    </div>
+
+                    <button type="submit" class="btn-submit" id="submitBtn">提交報修</button>
+                </form>
+            </div>
+
+            <!-- 右側：報修記錄 -->
+            <div class="card">
+                <h2>我的報修記錄</h2>
+                <div id="repairsList" class="repairs-list">
+                    <div class="empty-state">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+                        </svg>
+                        <p>載入中...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = window.location.origin + '/lhu/api';
+        let currentUser = null;
+
+        // 頁面載入時檢查登入狀態
+        window.onload = function() {
+            const token = localStorage.getItem('token');
+            const userInfo = localStorage.getItem('userInfo');
+
+            if (!token || !userInfo) {
+                alert('請先登入！');
+                window.location.href = '/lhu/index.html';
+                return;
+            }
+
+            currentUser = JSON.parse(userInfo);
+            loadMyRepairs();
+        };
+
+        // 提交報修表單
+        document.getElementById('repairForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            const location = document.getElementById('location').value.trim();
+            const category = document.getElementById('equipmentType').value;
+            const phone = document.getElementById('phone').value.trim();
+            const description = document.getElementById('description').value.trim();
+
+            if (!location || !category || !description) {
+                showAlert('請填寫所有必填欄位', 'error');
+                return;
+            }
+
+            // 組裝聯絡方式（必填）
+            const contactInfo = phone || currentUser.studentId || '未提供';
+
+            const repairData = {
+                category: category,  // 報修類別（後端需要）
+                location: location,
+                description: description,
+                contactInfo: contactInfo,  // 聯絡方式（後端需要）
+                timestamp: new Date().toISOString()  // 時間戳記（後端需要）
+            };
+
+            console.log('提交報修數據:', repairData);
+
+            setLoading(true);
+
+            try {
+                const token = localStorage.getItem('token');
+                const response = await fetch(`${API_BASE}/repairs`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify(repairData)
+                });
+
+                const result = await response.json();
+
+                if (response.ok && result.success) {
+                    showAlert('報修申請提交成功！', 'success');
+                    document.getElementById('repairForm').reset();
+                    loadMyRepairs(); // 重新載入列表
+                } else {
+                    showAlert(result.message || '提交失敗，請稍後再試', 'error');
+                }
+            } catch (error) {
+                console.error('提交報修失敗:', error);
+                showAlert('系統錯誤，請稍後再試', 'error');
+            } finally {
+                setLoading(false);
+            }
+        });
+
+        // 載入我的報修記錄
+        async function loadMyRepairs() {
+            try {
+                const token = localStorage.getItem('token');
+                const response = await fetch(`${API_BASE}/repairs/my?page=0&size=20`, {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+
+                const result = await response.json();
+
+                if (response.ok && result.success) {
+                    displayRepairs(result.data.content || result.data || []);
+                } else {
+                    document.getElementById('repairsList').innerHTML = `
+                        <div class="empty-state">
+                            <p>無法載入報修記錄</p>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                console.error('載入報修記錄失敗:', error);
+                document.getElementById('repairsList').innerHTML = `
+                    <div class="empty-state">
+                        <p>載入失敗，請重新整理頁面</p>
+                    </div>
+                `;
+            }
+        }
+
+        // 顯示報修記錄
+        function displayRepairs(repairs) {
+            const container = document.getElementById('repairsList');
+
+            if (!repairs || repairs.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+                        </svg>
+                        <p>目前沒有報修記錄</p>
+                        <p style="font-size: 12px; margin-top: 10px;">提交第一筆報修申請吧！</p>
+                    </div>
+                `;
+                return;
+            }
+
+            const html = repairs.map(repair => `
+                <div class="repair-item">
+                    <div class="repair-header">
+                        <div>
+                            <span class="repair-no">${repair.repairNo || '#' + repair.repairId}</span>
+                        </div>
+                        <span class="status-badge status-${repair.status}">${getStatusText(repair.status)}</span>
+                    </div>
+                    <div class="repair-info">
+                        <p><strong>類別：</strong>${repair.category || '未分類'}</p>
+                        <p><strong>地點：</strong>${repair.location}</p>
+                        <p><strong>問題：</strong>${repair.description}</p>
+                        <p><strong>聯絡方式：</strong>${repair.contactInfo || '無'}</p>
+                        <p><strong>報修時間：</strong>${formatDateTime(repair.timestamp || repair.createdAt)}</p>
+                        ${repair.handlerNote ? `<p><strong>處理備註：</strong>${repair.handlerNote}</p>` : ''}
+                    </div>
+                </div>
+            `).join('');
+
+            container.innerHTML = html;
+        }
+
+        // 狀態文字轉換
+        function getStatusText(status) {
+            const statusMap = {
+                'PENDING': '待處理',
+                'PROCESSING': '處理中',
+                'COMPLETED': '已完成',
+                'REJECTED': '已拒絕'
+            };
+            return statusMap[status] || status;
+        }
+
+        // 格式化日期時間
+        function formatDateTime(dateString) {
+            if (!dateString) return '';
+            const date = new Date(dateString);
+            return date.toLocaleString('zh-TW', {
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        }
+
+        // 顯示提示訊息
+        function showAlert(message, type) {
+            const alertBox = document.getElementById('alertBox');
+            alertBox.textContent = message;
+            alertBox.className = `alert alert-${type}`;
+            alertBox.style.display = 'block';
+
+            setTimeout(() => {
+                alertBox.style.display = 'none';
+            }, 5000);
+        }
+
+        // 設定載入狀態
+        function setLoading(isLoading) {
+            const btn = document.getElementById('submitBtn');
+            btn.disabled = isLoading;
+            btn.textContent = isLoading ? '提交中...' : '提交報修';
+        }
+    </script>
+</body>
+</html>

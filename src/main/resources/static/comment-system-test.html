@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>留言版系統測試</title>
+    <style>
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        
+        .container {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        
+        h1, h2 {
+            color: #333;
+            border-bottom: 2px solid #007bff;
+            padding-bottom: 10px;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #555;
+        }
+        
+        input, textarea, select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+            box-sizing: border-box;
+        }
+        
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+        
+        button {
+            background: #007bff;
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            margin-right: 10px;
+            transition: background-color 0.3s;
+        }
+        
+        button:hover {
+            background: #0056b3;
+        }
+        
+        button:disabled {
+            background: #6c757d;
+            cursor: not-allowed;
+        }
+        
+        .post-item {
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+            background: #f8f9fa;
+        }
+        
+        .post-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            font-size: 12px;
+            color: #666;
+        }
+        
+        .post-content {
+            margin-bottom: 15px;
+            line-height: 1.6;
+        }
+        
+        .post-actions {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+        
+        .like-btn {
+            background: #28a745;
+            font-size: 12px;
+            padding: 5px 10px;
+        }
+        
+        .like-btn.liked {
+            background: #dc3545;
+        }
+        
+        .reply-section {
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid #eee;
+        }
+        
+        .reply-item {
+            background: white;
+            padding: 10px;
+            border-radius: 4px;
+            margin-bottom: 8px;
+            border-left: 3px solid #007bff;
+        }
+        
+        .reply-form {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        
+        .reply-form input {
+            flex: 1;
+        }
+        
+        .reply-form button {
+            margin: 0;
+            padding: 8px 16px;
+            font-size: 12px;
+        }
+        
+        .status-badge {
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 11px;
+            color: white;
+        }
+        
+        .status-0 { background: #28a745; }
+        .status-1 { background: #ffc107; color: #000; }
+        .status-2 { background: #dc3545; }
+        
+        .result {
+            padding: 15px;
+            border-radius: 4px;
+            margin: 15px 0;
+        }
+        
+        .result.success {
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+        }
+        
+        .result.error {
+            background: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+        }
+        
+        .loading {
+            display: none;
+            text-align: center;
+            color: #666;
+        }
+        
+        .query-controls {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>留言版系統測試</h1>
+        
+        <!-- 用戶設置 -->
+        <div class="form-group">
+            <label>當前用戶:</label>
+            <div style="display: flex; gap: 10px;">
+                <input type="number" id="currentUserId" placeholder="用戶ID" value="1001">
+                <input type="text" id="currentUserName" placeholder="用戶名稱" value="測試用戶">
+            </div>
+        </div>
+    </div>
+
+    <!-- 發表留言 -->
+    <div class="container">
+        <h2>發表留言</h2>
+        <div class="form-group">
+            <label>留言內容:</label>
+            <textarea id="postContent" placeholder="請輸入留言內容（最多100字）" maxlength="100"></textarea>
+            <small>剩餘字數: <span id="charCount">100</span></small>
+        </div>
+        <button onclick="createPost()">發表留言</button>
+        <div id="createResult"></div>
+    </div>
+
+    <!-- 查詢留言 -->
+    <div class="container">
+        <h2>查詢留言</h2>
+        <div class="query-controls">
+            <div class="form-group">
+                <label>關鍵字:</label>
+                <input type="text" id="searchKeyword" placeholder="搜尋關鍵字">
+            </div>
+            <div class="form-group">
+                <label>排序方式:</label>
+                <select id="sortBy">
+                    <option value="createTime">按時間排序</option>
+                    <option value="likeCount">按讚數排序</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>排序順序:</label>
+                <select id="sortOrder">
+                    <option value="desc">降序</option>
+                    <option value="asc">升序</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>狀態篩選:</label>
+                <select id="postStatus">
+                    <option value="">全部</option>
+                    <option value="0">可留言</option>
+                    <option value="1">隱藏</option>
+                    <option value="2">關閉回覆</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>天數限制:</label>
+                <select id="daysLimit">
+                    <option value="7">最近7天</option>
+                    <option value="30" selected>最近30天</option>
+                    <option value="90">最近90天</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>每頁數量:</label>
+                <select id="pageSize">
+                    <option value="5">5條</option>
+                    <option value="10" selected>10條</option>
+                    <option value="20">20條</option>
+                </select>
+            </div>
+        </div>
+        <div style="margin-bottom: 20px;">
+            <button onclick="loadPosts()">查詢留言</button>
+            <button onclick="loadPosts(0, true)">刷新</button>
+        </div>
+        <div class="loading" id="loading">載入中...</div>
+        <div id="postsContainer"></div>
+        <div id="pagination"></div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://26.31.170.125:8087';
+        let currentPage = 0;
+        let totalPages = 0;
+
+        // 字數統計
+        document.getElementById('postContent').addEventListener('input', function() {
+            const remaining = 100 - this.value.length;
+            document.getElementById('charCount').textContent = remaining;
+        });
+
+        // 顯示結果
+        function showResult(elementId, message, isSuccess = true) {
+            const element = document.getElementById(elementId);
+            element.innerHTML = message;
+            element.className = `result ${isSuccess ? 'success' : 'error'}`;
+            element.style.display = 'block';
+            setTimeout(() => {
+                element.style.display = 'none';
+            }, 3000);
+        }
+
+        // 獲取當前用戶信息
+        function getCurrentUser() {
+            return {
+                userId: parseInt(document.getElementById('currentUserId').value),
+                userName: document.getElementById('currentUserName').value
+            };
+        }
+
+        // 發表留言
+        async function createPost() {
+            const user = getCurrentUser();
+            const content = document.getElementById('postContent').value.trim();
+
+            if (!content) {
+                showResult('createResult', '請輸入留言內容', false);
+                return;
+            }
+
+            if (content.length > 100) {
+                showResult('createResult', '留言內容不能超過100字', false);
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE}/post/create`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        userId: user.userId,
+                        userName: user.userName,
+                        postContent: content
+                    })
+                });
+
+                const result = await response.json();
+                
+                if (result.success) {
+                    showResult('createResult', '留言發表成功！');
+                    document.getElementById('postContent').value = '';
+                    document.getElementById('charCount').textContent = '100';
+                    loadPosts(); // 重新載入留言列表
+                } else {
+                    showResult('createResult', result.message || '發表失敗', false);
+                }
+            } catch (error) {
+                showResult('createResult', '網路錯誤：' + error.message, false);
+            }
+        }
+
+        // 載入留言列表
+        async function loadPosts(page = 0, reset = false) {
+            if (reset) {
+                currentPage = 0;
+                page = 0;
+            } else {
+                currentPage = page;
+            }
+
+            const user = getCurrentUser();
+            const keyword = document.getElementById('searchKeyword').value.trim();
+            const sortBy = document.getElementById('sortBy').value;
+            const sortOrder = document.getElementById('sortOrder').value;
+            const postStatus = document.getElementById('postStatus').value;
+            const daysLimit = parseInt(document.getElementById('daysLimit').value);
+            const size = parseInt(document.getElementById('pageSize').value);
+
+            document.getElementById('loading').style.display = 'block';
+
+            try {
+                const response = await fetch(`${API_BASE}/post/getPosts`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'User-Id': user.userId.toString()
+                    },
+                    body: JSON.stringify({
+                        keyword: keyword || null,
+                        sortBy,
+                        sortOrder,
+                        postStatus: postStatus ? parseInt(postStatus) : null,
+                        daysLimit,
+                        page,
+                        size
+                    })
+                });
+
+                const result = await response.json();
+                
+                if (result.success) {
+                    displayPosts(result.data);
+                    displayPagination(result.data);
+                } else {
+                    document.getElementById('postsContainer').innerHTML = 
+                        `<div class="result error">${result.message}</div>`;
+                }
+            } catch (error) {
+                document.getElementById('postsContainer').innerHTML = 
+                    `<div class="result error">載入失敗：${error.message}</div>`;
+            }
+
+            document.getElementById('loading').style.display = 'none';
+        }
+
+        // 顯示留言列表
+        function displayPosts(pageData) {
+            const container = document.getElementById('postsContainer');
+            
+            if (!pageData.content || pageData.content.length === 0) {
+                container.innerHTML = '<div class="result">沒有找到留言</div>';
+                return;
+            }
+
+            let html = '';
+            pageData.content.forEach(post => {
+                const statusText = ['可留言', '隱藏', '關閉回覆'][post.postStatus];
+                const statusClass = `status-${post.postStatus}`;
+                
+                html += `
+                    <div class="post-item">
+                        <div class="post-header">
+                            <span><strong>${post.userName}</strong> (ID: ${post.userId})</span>
+                            <span>
+                                <span class="status-badge ${statusClass}">${statusText}</span>
+                                ${new Date(post.createTime).toLocaleString()}
+                            </span>
+                        </div>
+                        <div class="post-content">${post.postContent}</div>
+                        <div class="post-actions">
+                            <button class="like-btn ${post.isLiked ? 'liked' : ''}" 
+                                    onclick="toggleLike(${post.postId})">
+                                ${post.isLiked ? '取消讚' : '按讚'} (${post.likeCount})
+                            </button>
+                            <span>回覆數: ${post.replyCount}</span>
+                            ${post.userId === getCurrentUser().userId ? 
+                                `<button onclick="closeReply(${post.postId})" 
+                                         ${post.postStatus === 2 ? 'disabled' : ''}>
+                                    ${post.postStatus === 2 ? '已關閉回覆' : '關閉回覆'}
+                                 </button>` : ''}
+                        </div>
+                        <div class="reply-section">
+                            <h4>回覆 (${post.replies.length})</h4>
+                            ${post.replies.map(reply => `
+                                <div class="reply-item">
+                                    <strong>${reply.userName}:</strong> ${reply.content}
+                                    <small style="float: right; color: #666;">
+                                        ${new Date(reply.createTime).toLocaleString()}
+                                    </small>
+                                </div>
+                            `).join('')}
+                            ${post.postStatus !== 2 ? `
+                                <div class="reply-form">
+                                    <input type="text" id="reply-${post.postId}" 
+                                           placeholder="輸入回覆內容..." maxlength="100">
+                                    <button onclick="createReply(${post.postId})">回覆</button>
+                                </div>
+                            ` : '<p style="color: #666; font-style: italic;">此留言已關閉回覆</p>'}
+                        </div>
+                    </div>
+                `;
+            });
+
+            container.innerHTML = html;
+        }
+
+        // 顯示分頁
+        function displayPagination(pageData) {
+            const container = document.getElementById('pagination');
+            totalPages = pageData.totalPages;
+            currentPage = pageData.page;
+
+            if (totalPages <= 1) {
+                container.innerHTML = '';
+                return;
+            }
+
+            let html = '<div style="text-align: center; margin-top: 20px;">';
+            
+            // 上一頁
+            if (currentPage > 0) {
+                html += `<button onclick="loadPosts(${currentPage - 1})">上一頁</button>`;
+            }
+
+            // 頁碼
+            for (let i = Math.max(0, currentPage - 2); i <= Math.min(totalPages - 1, currentPage + 2); i++) {
+                if (i === currentPage) {
+                    html += `<button disabled style="background: #666;">${i + 1}</button>`;
+                } else {
+                    html += `<button onclick="loadPosts(${i})">${i + 1}</button>`;
+                }
+            }
+
+            // 下一頁
+            if (currentPage < totalPages - 1) {
+                html += `<button onclick="loadPosts(${currentPage + 1})">下一頁</button>`;
+            }
+
+            html += `</div>
+                     <div style="text-align: center; margin-top: 10px; color: #666;">
+                        第 ${currentPage + 1} 頁，共 ${totalPages} 頁，總共 ${pageData.totalElements} 條留言
+                     </div>`;
+
+            container.innerHTML = html;
+        }
+
+        // 切換按讚
+        async function toggleLike(postId) {
+            const user = getCurrentUser();
+
+            try {
+                const response = await fetch(`${API_BASE}/post/toggleLike`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        postId: postId,
+                        userId: user.userId
+                    })
+                });
+
+                const result = await response.json();
+                
+                if (result.success) {
+                    loadPosts(currentPage); // 重新載入當前頁
+                } else {
+                    alert('操作失敗：' + result.message);
+                }
+            } catch (error) {
+                alert('網路錯誤：' + error.message);
+            }
+        }
+
+        // 新增回覆
+        async function createReply(postId) {
+            const user = getCurrentUser();
+            const content = document.getElementById(`reply-${postId}`).value.trim();
+
+            if (!content) {
+                alert('請輸入回覆內容');
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE}/post/createReply`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        postId: postId,
+                        userId: user.userId,
+                        userName: user.userName,
+                        content: content
+                    })
+                });
+
+                const result = await response.json();
+                
+                if (result.success) {
+                    document.getElementById(`reply-${postId}`).value = '';
+                    loadPosts(currentPage); // 重新載入當前頁
+                } else {
+                    alert('回覆失敗：' + result.message);
+                }
+            } catch (error) {
+                alert('網路錯誤：' + error.message);
+            }
+        }
+
+        // 關閉回覆
+        async function closeReply(postId) {
+            if (!confirm('確定要關閉此留言的回覆功能嗎？')) {
+                return;
+            }
+
+            const user = getCurrentUser();
+
+            try {
+                const response = await fetch(`${API_BASE}/post/closeApply`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        postId: postId,
+                        userId: user.userId
+                    })
+                });
+
+                const result = await response.json();
+                
+                if (result.success) {
+                    loadPosts(currentPage); // 重新載入當前頁
+                } else {
+                    alert('操作失敗：' + result.message);
+                }
+            } catch (error) {
+                alert('網路錯誤：' + error.message);
+            }
+        }
+
+        // 頁面載入時自動載入留言
+        window.onload = function() {
+            loadPosts();
+        };
+    </script>
+</body>
+</html>

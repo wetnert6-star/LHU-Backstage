@@ -1,0 +1,106 @@
+## springboot
+spring.servlet.multipart.max-file-size=20MB
+spring.servlet.multipart.max-request-size=20MB
+spring.mvc.converters.preferred-json-mapper=gson
+spring.jackson.serialization.indent_output=true
+server.port=8087
+spring.mvc.pathmatch.matching-strategy=ANT_PATH_MATCHER
+springfox.documentation.swagger-ui.enabled=true
+app.api.swagger.enable=true
+server.contextPath=/lhu/
+server.servlet.context-path=/lhu/
+
+spring.profiles.active=azure
+
+## jpa
+spring.jpa.properties.hibernate.format_sql=true
+spring.jpa.hibernate.ddl-auto=update
+spring.jpa.database-platform=com.ford.configuration.SqlServerDialect
+spring.datasource.driverClassName=com.microsoft.sqlserver.jdbc.SQLServerDriver
+spring.jpa.properties.hibernate.dialect=org.hibernate.dialect.SQLServer2012Dialect
+
+# 添加以下配置來關閉 JPA SQL 日誌輸出
+spring.jpa.show-sql=false
+spring.jpa.properties.hibernate.show_sql=false
+# spring.jpa.properties.hibernate.use_sql_comments=true
+
+## datasource lhu
+datasource.lhu.jdbc-url=jdbc:sqlserver://10.0.0.14:1433;DatabaseName=lhu;encrypt=true;trustServerCertificate=true;
+datasource.lhu.username=sa
+datasource.lhu.password=YOUR_DB_PASSWORD
+datasource.lhu.minimum-idle=10
+datasource.lhu.maximum-pool-size=100
+datasource.lhu.max-lifetime=30000
+datasource.lhu.connection-timeout=30000
+datasource.lhu.pool-name=lhu-pool
+## jwt
+jwt.secret=lhuplatform
+auth.jwt.expirationMs=604800000
+spring.security.white-list=/swagger-resources/**,/swagger-ui/**,/auth/**,/v2/**,/sync/**
+spring.security.debug=true
+## jasypt
+jasypt.encryptor.password=puEncypt903106
+jasypt.encryptor.algorithm=PBEWithMD5AndDES
+jasypt.encryptor.iv-generator-classname=org.jasypt.iv.NoIvGenerator
+## 自訂參數
+personal.pramater.stress=false
+personal.pramater.login.error.limit=5
+personal.pramater.login.error.interval=900000
+
+# 檔案上傳路徑
+file.upload.dir=/uploads/
+
+# 留言板查詢天數限制
+post.days.limit=30
+
+# 商品上架天數限制
+item.days.limit=14
+
+## Azure AD(靜宜專用參數)
+spring.security.oauth2.client.registration.azure.client-id=391dec97-5685-41af-bdb7-9fd6bb25fd78
+spring.security.oauth2.client.registration.azure.client-secret=${AZURE_CLIENT_SECRET}
+spring.security.oauth2.client.registration.azure.scope=openid, profile, email, User.Read
+spring.security.oauth2.client.registration.azure.authorization-grant-type=authorization_code
+spring.security.oauth2.client.registration.azure.redirect-uri=https://puapptest.japaneast.cloudapp.azure.com/pu/auth/login/oauth2/code/azure
+spring.security.oauth2.client.provider.azure.issuer-uri=https://login.microsoftonline.com/bad7ebcf-ed55-45c0-8f9a-73acb44e26d9/v2.0
+azure.tenant-id=bad7ebcf-ed55-45c0-8f9a-73acb44e26d9
+
+
+
+# Azure 認證的導頁參數
+azure.pu-app.redirect-uri=https://puapptest.japaneast.cloudapp.azure.com/frontend/pu-app/azure
+azure.pu-backstage.redirect-uri=https://puapptest.japaneast.cloudapp.azure.com/frontend/pu-backstage/azure
+
+# Azure 認證後,自行導頁參數
+pu.pu-app.redirect-uri=https://puapptest.japaneast.cloudapp.azure.com/frontend/pu-app
+pu.pu-backstage.redirect-uri=https://puapptest.japaneast.cloudapp.azure.com/frontend/pu-backstage
+
+# 重設密碼
+reset.password.url=https://puapptest.japaneast.cloudapp.azure.com/frontend/pu-app/reset-password
+
+# 邮件服务器配置
+spring.mail.host=mail.pu.edu.tw
+spring.mail.port=25
+spring.mail.username=fetapp
+spring.mail.password=FET@pu10600
+spring.mail.properties.mail.smtp.auth=true
+spring.mail.properties.mail.smtp.starttls.enable=false
+spring.mail.default-encoding=UTF-8
+spring.mail.properties.mail.debug=false
+
+# 人事資料同步
+datasync.url.base=https://alcat-ts.pu.edu.tw
+datasync.url.academic-semester=${datasync.url.base}/dataTrans/index.php/Rpage_Fetnet/academic_semester
+datasync.url.teachers=${datasync.url.base}/dataTrans/index.php/Rpage_Fetnet/teachers
+datasync.url.students=${datasync.url.base}/dataTrans/index.php/Rpage_Fetnet/students
+
+# AES Encryption
+aes.encryption.key = PUAESKey
+aes.encryption.prefix = AES:
+
+# Captcha Configuration - Use Memory Storage for Azure
+captcha.storage=memory
+captcha.length=4
+captcha.width=120
+captcha.height=40
+captcha.expiry-minutes=5

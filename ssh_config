@@ -1,0 +1,29 @@
+# SSH 配置文件 - LHU Backend
+# 用於連接到 Azure VM
+
+# AP Server (Application Server)
+Host lhu-ap
+    HostName 4.216.184.186
+    User azureuser
+    Port 22
+    IdentityFile ~/.ssh/keys/lhu_app_ap/app_ap
+    StrictHostKeyChecking no
+    UserKnownHostsFile /dev/null
+
+# Web Server (Nginx Proxy)
+Host lhu-web
+    HostName 135.149.112.94
+    User azureuser
+    Port 22
+    IdentityFile ~/.ssh/keys/lhu_app_web/app_web
+    StrictHostKeyChecking no
+    UserKnownHostsFile /dev/null
+
+# Database Server
+Host lhu-db
+    HostName 10.0.0.14
+    User azureuser
+    Port 22
+    IdentityFile ~/.ssh/keys/lhu_app_db/app_db
+    StrictHostKeyChecking no
+    UserKnownHostsFile /dev/null

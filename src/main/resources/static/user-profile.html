@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <title>個人資料 - 龍華科大</title>
+    <!-- QR Code 函式庫 -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft JhengHei', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .back-btn {
+            background: white;
+            color: #667eea;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .back-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+
+        .card {
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.15);
+            margin-bottom: 20px;
+        }
+
+        .profile-header {
+            display: flex;
+            align-items: center;
+            gap: 30px;
+            margin-bottom: 30px;
+            padding-bottom: 30px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .avatar {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 48px;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+
+        .profile-info {
+            flex: 1;
+        }
+
+        .profile-name {
+            font-size: 32px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .profile-role {
+            display: inline-block;
+            padding: 6px 16px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .info-item {
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 12px;
+            transition: all 0.3s;
+        }
+
+        .info-item:hover {
+            background: #e9ecef;
+            transform: translateY(-2px);
+        }
+
+        .info-label {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .info-value {
+            font-size: 18px;
+            color: #333;
+            font-weight: 500;
+        }
+
+        .qr-section {
+            text-align: center;
+            padding: 30px;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-radius: 12px;
+        }
+
+        .qr-title {
+            font-size: 24px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .qr-description {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 20px;
+        }
+
+        #qrcode {
+            display: inline-block;
+            padding: 20px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .qr-data {
+            margin-top: 20px;
+            padding: 20px;
+            background: white;
+            border-radius: 12px;
+            text-align: left;
+        }
+
+        .qr-data-title {
+            font-size: 16px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .qr-data-item {
+            padding: 8px 0;
+            border-bottom: 1px solid #f0f0f0;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .qr-data-item:last-child {
+            border-bottom: none;
+        }
+
+        .qr-data-label {
+            color: #666;
+            font-weight: 600;
+        }
+
+        .qr-data-value {
+            color: #333;
+            font-weight: 500;
+        }
+
+        .download-btn {
+            margin-top: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 32px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .download-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        .loading {
+            text-align: center;
+            padding: 50px;
+            font-size: 18px;
+            color: white;
+        }
+
+        .error {
+            background: #fff3cd;
+            border: 2px solid #ffc107;
+            color: #856404;
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            font-size: 16px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1 style="color: white; font-size: 36px;">👤 個人資料</h1>
+            <a href="/lhu/student-dashboard.html" class="back-btn">← 返回儀表板</a>
+        </div>
+
+        <div id="loading" class="loading">載入中...</div>
+        <div id="error" class="error" style="display: none;"></div>
+
+        <div id="content" style="display: none;">
+            <div class="card">
+                <div class="profile-header">
+                    <div class="avatar" id="avatar"></div>
+                    <div class="profile-info">
+                        <div class="profile-name" id="userName"></div>
+                        <span class="profile-role" id="userRole"></span>
+                    </div>
+                </div>
+
+                <div class="info-grid">
+                    <div class="info-item">
+                        <div class="info-label">📧 電子郵件</div>
+                        <div class="info-value" id="userEmail"></div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">🎓 學號</div>
+                        <div class="info-value" id="userStudentId"></div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">🏫 系所</div>
+                        <div class="info-value" id="userDepartment"></div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">📚 年級</div>
+                        <div class="info-value" id="userGrade"></div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">👤 性別</div>
+                        <div class="info-value" id="userGender"></div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">📅 註冊時間</div>
+                        <div class="info-value" id="userCreated"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="qr-section">
+                    <div class="qr-title">📱 個人資料 QR Code</div>
+                    <div class="qr-description">採用 MECARD 格式，常見相機與掃碼 App 皆可直接顯示內容；若不支援會顯示為純文字。</div>
+                    <div id="qrcode"></div>
+                    <div style="margin-top:12px; display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+                        <button class="download-btn" onclick="downloadQRCode()">💾 下載 QR Code</button>
+                        <button class="download-btn" style="background:#17a2b8" onclick="copyQrRaw()">📋 複製原始內容</button>
+                        <button class="download-btn" style="background:#6c757d" onclick="toggleRaw()">👁️ 顯示/隱藏原始內容</button>
+                    </div>
+                    
+                    <div id="qrRawWrap" class="qr-data" style="display:none;">
+                        <div class="qr-data-title">🔍 QR Code 原始內容（掃碼會讀到的字串）</div>
+                        <pre id="qrRaw" style="white-space:pre-wrap; word-break:break-all; margin:0;"></pre>
+                    </div>
+
+                    <div class="qr-data" style="margin-top:14px;">
+                        <div class="qr-data-title">📋 QR Code 包含的資訊</div>
+                        <div class="qr-data-item">
+                            <span class="qr-data-label">姓名：</span>
+                            <span class="qr-data-value" id="qrName"></span>
+                        </div>
+                        <div class="qr-data-item">
+                            <span class="qr-data-label">學號：</span>
+                            <span class="qr-data-value" id="qrStudentId"></span>
+                        </div>
+                        <div class="qr-data-item">
+                            <span class="qr-data-label">系所：</span>
+                            <span class="qr-data-value" id="qrDepartment"></span>
+                        </div>
+                        <div class="qr-data-item">
+                            <span class="qr-data-label">年級：</span>
+                            <span class="qr-data-value" id="qrGrade"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = window.location.origin + '/lhu/api';
+        let userData = null;
+
+        // 頁面載入時獲取用戶資料
+        window.addEventListener('DOMContentLoaded', async () => {
+            await loadUserProfile();
+        });
+
+        async function loadUserProfile() {
+            try {
+                const token = localStorage.getItem('token');
+                if (!token) {
+                    showError('未登入，請先登入');
+                    setTimeout(() => {
+                        window.location.href = '/lhu/index.html';
+                    }, 2000);
+                    return;
+                }
+
+                const response = await fetch(`${API_BASE}/auth/userInfo`, {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+
+                if (!response.ok) {
+                    throw new Error('無法載入用戶資料');
+                }
+
+                const result = await response.json();
+                userData = result.data || result;
+                
+                displayUserProfile(userData);
+                generateQRCode(userData);
+                
+            } catch (error) {
+                console.error('載入用戶資料失敗:', error);
+                showError('載入用戶資料失敗: ' + error.message);
+            }
+        }
+
+        function displayUserProfile(user) {
+            document.getElementById('loading').style.display = 'none';
+            document.getElementById('content').style.display = 'block';
+
+            // 頭像顯示姓名第一個字
+            document.getElementById('avatar').textContent = user.username ? user.username.charAt(0) : '?';
+            
+            // 基本資料
+            document.getElementById('userName').textContent = user.username || '未設定';
+            document.getElementById('userRole').textContent = getRoleText(user.role);
+            document.getElementById('userEmail').textContent = user.email || '未設定';
+            document.getElementById('userStudentId').textContent = user.studentId || '未設定';
+            document.getElementById('userDepartment').textContent = user.department || '未設定';
+            document.getElementById('userGrade').textContent = user.grade || '未設定';
+            document.getElementById('userGender').textContent = user.gender || '未設定';
+            document.getElementById('userCreated').textContent = formatDateTime(user.createdAt);
+        }
+
+        // 計算 UTF-8 位元組長度，避免超過 QR 容量
+        const __encoder = new TextEncoder();
+        function byteLen(str) { return __encoder.encode(str || '').length; }
+
+        function generateQRCode(user) {
+            console.log('生成 QR Code，用戶資料:', user);
+
+            // 使用 vCard 3.0 格式 - 掃描後可直接查看或加入聯絡人，不會跳轉搜尋
+            const vcard = [
+                'BEGIN:VCARD',
+                'VERSION:3.0',
+                `FN:${user.username || 'student'}`,  // Full Name
+                `N:${user.username || 'student'};;;`,  // Name (姓;名;中間名;前綴;後綴)
+                user.email ? `EMAIL:${user.email}` : null,
+                user.studentId ? `NOTE:學號: ${user.studentId}` : null,
+                user.department ? `ORG:${user.department}` : null,
+                user.grade ? `TITLE:${user.grade}` : null,
+                'END:VCARD'
+            ].filter(Boolean).join('\n');
+
+            // 備用：簡短結構化文字（若 vCard 過長）
+            const structured = [
+                `姓名: ${user.username || '未設定'}`,
+                user.studentId ? `學號: ${user.studentId}` : null,
+                user.department ? `系所: ${user.department}` : null,
+                user.grade ? `年級: ${user.grade}` : null
+            ].filter(Boolean).join('\n');
+
+            // 最簡版本
+            const minimal = [user.username, user.studentId].filter(Boolean).join(' - ') || (user.studentId || user.username || 'student');
+
+            // 選擇最適合的 payload
+            const SAFE_BYTES = 250; // vCard 通常較短，可提高一點
+            let payload = minimal; // 預設最短
+            const candidates = [
+                { name: 'minimal', text: minimal },
+                { name: 'structured', text: structured },
+                { name: 'vcard', text: vcard }
+            ];
+            
+            // 從短到長檢查
+            for (const c of candidates) {
+                const len = byteLen(c.text);
+                console.log(`候選 ${c.name}: ${len} bytes`);
+                if (len <= SAFE_BYTES) {
+                    payload = c.text;
+                    console.log(`✓ 選用 ${c.name}`);
+                    break;
+                }
+            }
+            
+            console.log('最終 payload 長度:', byteLen(payload), 'bytes');
+
+            // 顯示原始內容方便你檢查與分享
+            const rawWrap = document.getElementById('qrRawWrap');
+            const rawEl = document.getElementById('qrRaw');
+            if (rawWrap && rawEl) {
+                rawEl.textContent = payload + `\n\n[bytes=${byteLen(payload)}]`;
+            }
+
+            try {
+                const qrcodeContainer = document.getElementById('qrcode');
+                qrcodeContainer.innerHTML = '';
+                const qrcode = new QRCode(qrcodeContainer, {
+                    text: payload,
+                    width: 256,
+                    height: 256,
+                    colorDark: '#333333',
+                    colorLight: '#ffffff',
+                    correctLevel: QRCode.CorrectLevel.L
+                });
+                console.log('QR Code 生成成功，bytes:', byteLen(payload));
+            } catch (error) {
+                console.error('QR Code 生成失敗:', error);
+                document.getElementById('qrcode').innerHTML = '<p style="color: red;">QR Code 生成失敗: ' + error.message + '</p>';
+            }
+
+            document.getElementById('qrName').textContent = user.username || '未設定';
+            document.getElementById('qrStudentId').textContent = user.studentId || '未設定';
+            document.getElementById('qrDepartment').textContent = user.department || '未設定';
+            document.getElementById('qrGrade').textContent = user.grade || '未設定';
+        }
+
+        function toggleRaw() {
+            const el = document.getElementById('qrRawWrap');
+            if (!el) return;
+            el.style.display = (el.style.display === 'none' || !el.style.display) ? 'block' : 'none';
+        }
+
+        async function copyQrRaw() {
+            const text = (document.getElementById('qrRaw')?.textContent || '').trim();
+            if (!text) { alert('沒有可複製的內容'); return; }
+            try {
+                await navigator.clipboard.writeText(text);
+                alert('已複製原始內容');
+            } catch (e) {
+                console.error('複製失敗', e);
+                alert('複製失敗，請手動選取內容');
+            }
+        }
+
+        function downloadQRCode() {
+            const canvas = document.querySelector('#qrcode canvas');
+            if (canvas) {
+                const url = canvas.toDataURL('image/png');
+                const link = document.createElement('a');
+                link.download = `個人資料_${userData.studentId || 'QRCode'}.png`;
+                link.href = url;
+                link.click();
+            } else {
+                alert('無法下載 QR Code');
+            }
+        }
+
+        function getRoleText(role) {
+            const roleMap = {
+                'ADMIN': '管理員',
+                'USER': '一般用戶',
+                'STUDENT': '學生'
+            };
+            return roleMap[role] || role;
+        }
+
+        function formatDateTime(dateString) {
+            if (!dateString) return '未設定';
+            const date = new Date(dateString);
+            return date.toLocaleString('zh-TW');
+        }
+
+        function showError(message) {
+            document.getElementById('loading').style.display = 'none';
+            document.getElementById('error').style.display = 'block';
+            document.getElementById('error').textContent = message;
+        }
+    </script>
+</body>
+</html>

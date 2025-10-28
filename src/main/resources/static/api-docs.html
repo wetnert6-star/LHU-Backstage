@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>報修系統 API 參考</title>
+    <style>
+        body {
+            font-family: 'Microsoft JhengHei', Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f5f5f5;
+            line-height: 1.6;
+        }
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .header {
+            text-align: center;
+            color: #333;
+            margin-bottom: 40px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #007bff;
+        }
+        .api-section {
+            margin-bottom: 40px;
+        }
+        .api-section h2 {
+            color: #007bff;
+            border-left: 4px solid #007bff;
+            padding-left: 15px;
+            margin-bottom: 20px;
+        }
+        .endpoint {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+        .endpoint-header {
+            background: #007bff;
+            color: white;
+            padding: 15px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        .method {
+            font-weight: bold;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            min-width: 60px;
+            text-align: center;
+        }
+        .method.get { background: #28a745; }
+        .method.post { background: #ffc107; color: #212529; }
+        .method.put { background: #17a2b8; }
+        .method.delete { background: #dc3545; }
+        .endpoint-url {
+            font-family: 'Courier New', monospace;
+            font-weight: bold;
+        }
+        .endpoint-body {
+            padding: 20px;
+        }
+        .description {
+            margin-bottom: 15px;
+            color: #666;
+        }
+        .code-block {
+            background: #2d3748;
+            color: #e2e8f0;
+            padding: 15px;
+            border-radius: 5px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            overflow-x: auto;
+            margin: 10px 0;
+        }
+        .test-button {
+            background: #28a745;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            margin-top: 10px;
+        }
+        .test-button:hover {
+            background: #218838;
+        }
+        .test-result {
+            margin-top: 10px;
+            padding: 10px;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            white-space: pre-wrap;
+        }
+        .test-result.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .test-result.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .quick-test {
+            background: #e9ecef;
+            padding: 20px;
+            border-radius: 5px;
+            margin-bottom: 30px;
+        }
+        .quick-test h3 {
+            margin-top: 0;
+            color: #495057;
+        }
+        .login-form {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+            margin: 15px 0;
+        }
+        .login-form input {
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        .login-form button {
+            padding: 8px 16px;
+            background: #007bff;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        .login-form button:hover {
+            background: #0056b3;
+        }
+        .status {
+            margin: 10px 0;
+            padding: 10px;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        .status.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .status.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .nav {
+            position: sticky;
+            top: 20px;
+            background: white;
+            padding: 15px;
+            border-radius: 5px;
+            border: 1px solid #dee2e6;
+            margin-bottom: 20px;
+        }
+        .nav h4 {
+            margin-top: 0;
+            color: #495057;
+        }
+        .nav a {
+            display: block;
+            color: #007bff;
+            text-decoration: none;
+            padding: 5px 0;
+            font-size: 14px;
+        }
+        .nav a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔧 報修系統 API 參考文檔</h1>
+            <p>VPN 環境：<code>http://26.31.170.125:8087</code></p>
+        </div>
+
+        <div class="nav">
+            <h4>📋 快速導航</h4>
+            <a href="#quick-test">快速測試</a>
+            <a href="#auth">認證 API</a>
+            <a href="#repairs">報修 API</a>
+            <a href="#examples">使用範例</a>
+        </div>
+
+        <div id="quick-test" class="quick-test">
+            <h3>🚀 快速測試登入</h3>
+            <p>先測試登入功能以獲取 JWT Token</p>
+            <div class="login-form">
+                <input type="text" id="username" placeholder="使用者名稱" value="admin">
+                <input type="password" id="password" placeholder="密碼" value="admin123">
+                <button onclick="testLogin()">測試登入</button>
+                <button onclick="testLogout()">清除 Token</button>
+            </div>
+            <div id="loginStatus"></div>
+        </div>
+
+        <div id="auth" class="api-section">
+            <h2>🔐 認證 API</h2>
+            
+            <div class="endpoint">
+                <div class="endpoint-header">
+                    <span class="method post">POST</span>
+                    <span class="endpoint-url">/api/auth/login</span>
+                    <span>用戶登入</span>
+                </div>
+                <div class="endpoint-body">
+                    <div class="description">使用用戶名和密碼進行登入，返回 JWT Token</div>
+                    <div class="code-block">請求範例：
+{
+    "username": "admin",
+    "password": "admin123"
+}</div>
+                    <div class="code-block">回應範例：
+{
+    "success": true,
+    "message": "登入成功",
+    "data": {
+        "token": "eyJhbGciOiJSUzI1NiJ9...",
+        "tokenType": "Bearer",
+        "expiresIn": 86400,
+        "userInfo": {
+            "id": 1,
+            "username": "admin",
+            "email": "admin@example.com",
+            "role": "ADMIN"
+        }
+    }
+}</div>
+                    <button class="test-button" onclick="testApi('POST', '/api/auth/login', {username: document.getElementById('username').value, password: document.getElementById('password').value}, 'auth-login')">測試此 API</button>
+                    <div id="auth-login-result" class="test-result" style="display: none;"></div>
+                </div>
+            </div>
+        </div>
+
+        <div id="repairs" class="api-section">
+            <h2>🔧 報修 API</h2>
+            
+            <div class="endpoint">
+                <div class="endpoint-header">
+                    <span class="method get">GET</span>
+                    <span class="endpoint-url">/api/repairs</span>
+                    <span>查詢所有報修單</span>
+                </div>
+                <div class="endpoint-body">
+                    <div class="description">獲取所有報修單列表，支持分頁</div>
+                    <div class="code-block">查詢參數：
+- page: 頁碼 (預設: 0)
+- size: 每頁數量 (預設: 20)
+- sortBy: 排序欄位 (預設: createdAt)
+- sortDir: 排序方向 (預設: desc)
+- paginated: 是否分頁 (預設: true)</div>
+                    <button class="test-button" onclick="testApi('GET', '/api/repairs', null, 'repairs-list')">測試此 API</button>
+                    <div id="repairs-list-result" class="test-result" style="display: none;"></div>
+                </div>
+            </div>
+
+            <div class="endpoint">
+                <div class="endpoint-header">
+                    <span class="method post">POST</span>
+                    <span class="endpoint-url">/api/repairs</span>
+                    <span>建立新報修單</span>
+                </div>
+                <div class="endpoint-body">
+                    <div class="description">建立一個新的報修單</div>
+                    <div class="code-block">請求範例：
+{
+    "category": "電腦設備",
+    "location": "資訊中心301室",
+    "description": "電腦無法開機，按下電源鍵沒有反應",
+    "contactInfo": "張三, 分機1234, email@example.com",
+    "images": ["https://example.com/image1.jpg"],
+    "timestamp": "2025-08-05T10:30:00"
+}</div>
+                    <button class="test-button" onclick="testCreateRepair()">測試建立報修單</button>
+                    <div id="repairs-create-result" class="test-result" style="display: none;"></div>
+                </div>
+            </div>
+
+            <div class="endpoint">
+                <div class="endpoint-header">
+                    <span class="method get">GET</span>
+                    <span class="endpoint-url">/api/repairs/{id}</span>
+                    <span>查詢特定報修單</span>
+                </div>
+                <div class="endpoint-body">
+                    <div class="description">根據 ID 查詢特定報修單的詳細資訊</div>
+                    <button class="test-button" onclick="testApi('GET', '/api/repairs/1', null, 'repairs-detail')">測試查詢 ID=1</button>
+                    <div id="repairs-detail-result" class="test-result" style="display: none;"></div>
+                </div>
+            </div>
+
+            <div class="endpoint">
+                <div class="endpoint-header">
+                    <span class="method get">GET</span>
+                    <span class="endpoint-url">/api/repairs/status/{status}</span>
+                    <span>按狀態查詢報修單</span>
+                </div>
+                <div class="endpoint-body">
+                    <div class="description">查詢特定狀態的報修單 (PENDING, IN_PROGRESS, COMPLETED, CANCELLED)</div>
+                    <button class="test-button" onclick="testApi('GET', '/api/repairs/status/pending', null, 'repairs-status')">測試查詢待處理</button>
+                    <div id="repairs-status-result" class="test-result" style="display: none;"></div>
+                </div>
+            </div>
+
+            <div class="endpoint">
+                <div class="endpoint-header">
+                    <span class="method put">PUT</span>
+                    <span class="endpoint-url">/api/repairs/{id}/status</span>
+                    <span>更新報修單狀態</span>
+                </div>
+                <div class="endpoint-body">
+                    <div class="description">更新報修單的處理狀態</div>
+                    <div class="code-block">查詢參數：
+- status: 新狀態 (PENDING, IN_PROGRESS, COMPLETED, CANCELLED)</div>
+                    <button class="test-button" onclick="testApi('PUT', '/api/repairs/1/status?status=IN_PROGRESS', null, 'repairs-update')">測試更新狀態</button>
+                    <div id="repairs-update-result" class="test-result" style="display: none;"></div>
+                </div>
+            </div>
+
+            <div class="endpoint">
+                <div class="endpoint-header">
+                    <span class="method get">GET</span>
+                    <span class="endpoint-url">/api/repairs/search</span>
+                    <span>搜尋報修單</span>
+                </div>
+                <div class="endpoint-body">
+                    <div class="description">根據關鍵字搜尋報修單</div>
+                    <div class="code-block">查詢參數：
+- keyword: 搜尋關鍵字</div>
+                    <button class="test-button" onclick="testApi('GET', '/api/repairs/search?keyword=電腦', null, 'repairs-search')">測試搜尋</button>
+                    <div id="repairs-search-result" class="test-result" style="display: none;"></div>
+                </div>
+            </div>
+
+            <div class="endpoint">
+                <div class="endpoint-header">
+                    <span class="method get">GET</span>
+                    <span class="endpoint-url">/api/repairs/today</span>
+                    <span>查詢今日報修單</span>
+                </div>
+                <div class="endpoint-body">
+                    <div class="description">獲取今天建立的所有報修單</div>
+                    <button class="test-button" onclick="testApi('GET', '/api/repairs/today', null, 'repairs-today')">測試此 API</button>
+                    <div id="repairs-today-result" class="test-result" style="display: none;"></div>
+                </div>
+            </div>
+        </div>
+
+        <div id="examples" class="api-section">
+            <h2>💡 使用範例</h2>
+            
+            <div class="endpoint">
+                <div class="endpoint-header">
+                    <span style="background: #6c757d; color: white; padding: 4px 8px; border-radius: 4px; font-size: 12px;">JavaScript</span>
+                    <span>前端整合範例</span>
+                </div>
+                <div class="endpoint-body">
+                    <div class="code-block">// 登入並獲取 Token
+const loginResponse = await fetch('http://26.31.170.125:8087/api/auth/login', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+        username: 'admin',
+        password: 'admin123'
+    })
+});
+
+const loginData = await loginResponse.json();
+const token = loginData.data.token;
+
+// 使用 Token 查詢報修單
+const repairsResponse = await fetch('http://26.31.170.125:8087/api/repairs', {
+    headers: { 'Authorization': `Bearer ${token}` }
+});
+
+const repairsData = await repairsResponse.json();
+console.log('報修單列表:', repairsData.data);</div>
+                </div>
+            </div>
+
+            <div class="endpoint">
+                <div class="endpoint-header">
+                    <span style="background: #6c757d; color: white; padding: 4px 8px; border-radius: 4px; font-size: 12px;">cURL</span>
+                    <span>命令行測試範例</span>
+                </div>
+                <div class="endpoint-body">
+                    <div class="code-block"># 登入
+curl -X POST http://26.31.170.125:8087/api/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"username":"admin","password":"admin123"}'
+
+# 查詢報修單
+curl -X GET http://26.31.170.125:8087/api/repairs \
+  -H "Authorization: Bearer YOUR_TOKEN_HERE"
+
+# 建立報修單
+curl -X POST http://26.31.170.125:8087/api/repairs \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer YOUR_TOKEN_HERE" \
+  -d '{
+    "category": "電腦設備",
+    "location": "資訊中心301室",
+    "description": "電腦無法開機",
+    "contactInfo": "張三, 分機1234",
+    "timestamp": "2025-08-05T10:30:00"
+  }'</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://26.31.170.125:8087';
+        let currentToken = null;
+
+        // 顯示狀態
+        function showStatus(message, type) {
+            const statusDiv = document.getElementById('loginStatus');
+            statusDiv.className = `status ${type}`;
+            statusDiv.textContent = message;
+            statusDiv.style.display = 'block';
+        }
+
+        // 測試登入
+        async function testLogin() {
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            
+            try {
+                const response = await fetch(`${API_BASE}/api/auth/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    currentToken = data.data.token;
+                    showStatus(`✅ 登入成功！Token: ${currentToken.substring(0, 20)}...`, 'success');
+                } else {
+                    showStatus(`❌ 登入失敗：${data.message}`, 'error');
+                }
+            } catch (error) {
+                showStatus(`❌ 連線錯誤：${error.message}`, 'error');
+            }
+        }
+
+        // 登出
+        function testLogout() {
+            currentToken = null;
+            showStatus('已清除 Token', 'success');
+        }
+
+        // 測試 API
+        async function testApi(method, endpoint, body, resultId) {
+            const resultDiv = document.getElementById(resultId + '-result');
+            resultDiv.style.display = 'block';
+            resultDiv.className = 'test-result';
+            resultDiv.textContent = '測試中...';
+            
+            try {
+                const options = {
+                    method: method,
+                    headers: {}
+                };
+                
+                if (currentToken) {
+                    options.headers['Authorization'] = `Bearer ${currentToken}`;
+                }
+                
+                if (body) {
+                    options.headers['Content-Type'] = 'application/json';
+                    options.body = JSON.stringify(body);
+                }
+                
+                // 確保端點路徑正確
+                const url = endpoint.startsWith('/api/') ? `${API_BASE}${endpoint}` : `${API_BASE}/api${endpoint}`;
+                const response = await fetch(url, options);
+                const data = await response.json();
+                
+                resultDiv.className = 'test-result success';
+                resultDiv.textContent = `狀態: ${response.status}\n回應: ${JSON.stringify(data, null, 2)}`;
+                
+            } catch (error) {
+                resultDiv.className = 'test-result error';
+                resultDiv.textContent = `錯誤: ${error.message}`;
+            }
+        }
+
+        // 測試建立報修單
+        async function testCreateRepair() {
+            const sampleData = {
+                category: "電腦設備",
+                location: "資訊中心301室",
+                description: "電腦無法開機，按下電源鍵沒有反應",
+                contactInfo: "測試用戶, 分機1234, test@example.com",
+                images: ["https://example.com/image1.jpg"],
+                timestamp: new Date().toISOString()
+            };
+            
+            await testApi('POST', '/api/repairs', sampleData, 'repairs-create');
+        }
+
+        // 滾動到指定區域
+        function scrollTo(elementId) {
+            document.getElementById(elementId).scrollIntoView({ behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>

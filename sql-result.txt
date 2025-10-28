@@ -1,0 +1,65 @@
+已將資料庫內容變更為 'lhu2'。
+正在刪除現有資料表...
+? 現有資料表已刪除
+正在建立核心資料表...
+? 使用者表 (users) 已建立
+? 驗證碼表 (captcha_codes) 已建立
+? 密碼重置令牌表 (password_reset_tokens) 已建立
+正在建立留言板相關資料表...
+? 帖子表 (posts) 已建立
+? 帖子回覆表 (post_replies) 已建立
+? 帖子點讚表 (post_likes) 已建立
+正在建立報修系統相關資料表...
+? 報修表 (repairs) 已建立
+? 報修歷史記錄表 (repair_history) 已建立
+? 報修圖片表 (repair_images) 已建立
+正在建立投票系統相關資料表...
+? 投票活動表 (polls) 已建立
+? 投票選項表 (poll_options) 已建立
+? 投票記錄表 (votes) 已建立
+正在建立二手市集相關資料表...
+? 二手市集商品表 (market_items) 已建立
+? 聯絡記錄表 (item_contact_record) 已建立
+正在建立訂單系統相關資料表...
+? 訂單表 (orders) 已建立
+? 訂單明細表 (order_items) 已建立
+正在建立索引...
+? 索引已建立
+正在插入初始測試資料...
+訊息 2627, 層級 14, 狀態 1, 伺服器 DESKTOP-M21CRKA, 行 12
+違反 UNIQUE KEY 條件約束 'UQ__users__2A33069B7C676E87'。無法在物件 'dbo.users' 中插入重複的索引鍵。重複的索引鍵值是 (<NULL>)。
+陳述式已經結束。
+? 測試使用者已建立
+  - 管理員: admin / admin123 (角色: ADMIN)
+  - 使用者: user / user123 (角色: USER)
+  - 學生: student / student123 (學號: A1234567)
+ 
+========================================
+  ? 資料庫初始化完成！
+========================================
+ 
+已建立的資料表：
+  ? users - 使用者表
+  ? captcha_codes - 驗證碼表
+  ? password_reset_tokens - 密碼重置令牌表
+  ? posts - 帖子表
+  ? post_replies - 帖子回覆表
+  ? post_likes - 帖子點讚表
+  ? repairs - 報修表
+  ? repair_history - 報修歷史記錄表
+  ? polls - 投票活動表
+  ? poll_options - 投票選項表
+  ? votes - 投票記錄表
+  ? market_items - 二手市集商品表
+  ? item_contact_record - 聯絡記錄表
+  ? orders - 訂單表
+  ? order_items - 訂單明細表
+ 
+資料庫統計：
+總資料表數      
+-----------
+         16
+
+(1 個受影響的資料列)
+ 
+========================================

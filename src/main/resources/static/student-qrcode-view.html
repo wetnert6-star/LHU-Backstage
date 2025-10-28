@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>我的學生證 - 龍華科大</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft JhengHei', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .card-container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 700px;
+            width: 100%;
+            overflow: hidden;
+        }
+
+        .card-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .card-header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .card-header p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .card-body {
+            padding: 40px;
+        }
+
+        .student-info {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+        }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid #dee2e6;
+        }
+
+        .info-row:last-child {
+            border-bottom: none;
+        }
+
+        .info-label {
+            color: #6c757d;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .info-value {
+            color: #333;
+            font-weight: bold;
+            font-size: 15px;
+        }
+
+        .qrcode-section {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .qrcode-title {
+            font-size: 18px;
+            color: #333;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+
+        .qrcode-wrapper {
+            background: white;
+            border: 3px solid #667eea;
+            border-radius: 15px;
+            padding: 20px;
+            display: inline-block;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .qrcode-wrapper img {
+            width: 300px;
+            height: 300px;
+            display: block;
+        }
+
+        .qrcode-loading {
+            width: 300px;
+            height: 300px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #999;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .qrcode-hint {
+            color: #6c757d;
+            font-size: 13px;
+            margin-top: 15px;
+            line-height: 1.6;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 10px;
+            font-size: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 500;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #5a6268;
+            transform: translateY(-2px);
+        }
+
+        .btn-outline {
+            background: white;
+            color: #667eea;
+            border: 2px solid #667eea;
+        }
+
+        .btn-outline:hover {
+            background: #667eea;
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 6px 15px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .status-active {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status-error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .alert {
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .alert-info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+
+        @media print {
+            body {
+                background: white;
+            }
+            
+            .action-buttons,
+            .btn-secondary {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="card-container">
+        <div class="card-header">
+            <h1>🎫 我的學生證</h1>
+            <p>龍華科技大學 數位學生證</p>
+        </div>
+
+        <div class="card-body">
+            <!-- 提示訊息 -->
+            <div id="alertBox" class="alert"></div>
+
+            <!-- 學生資訊 -->
+            <div class="student-info">
+                <div class="info-row">
+                    <span class="info-label">學號</span>
+                    <span class="info-value" id="studentId">載入中...</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">姓名</span>
+                    <span class="info-value" id="studentName">載入中...</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">系所</span>
+                    <span class="info-value" id="department">載入中...</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">年級</span>
+                    <span class="info-value" id="grade">載入中...</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">QR Code 狀態</span>
+                    <span class="status-badge" id="qrcodeStatus">
+                        <span class="status-pending">檢查中...</span>
+                    </span>
+                </div>
+            </div>
+
+            <!-- QR Code 顯示區 -->
+            <div class="qrcode-section">
+                <div class="qrcode-title">📱 學生證 QR Code</div>
+                <div class="qrcode-wrapper">
+                    <div id="qrcodeDisplay" class="qrcode-loading">
+                        <div class="spinner"></div>
+                    </div>
+                </div>
+                <div class="qrcode-hint">
+                    ℹ️ 此 QR Code 可用於校園身分驗證、門禁通行等功能<br>
+                    請妥善保管,避免洩漏給他人使用
+                </div>
+            </div>
+
+            <!-- 操作按鈕 -->
+            <div class="action-buttons">
+                <button class="btn btn-primary" onclick="generateQRCode()" id="generateBtn" style="display: none;">
+                    ✨ 生成 QR Code
+                </button>
+                <button class="btn btn-primary" onclick="regenerateQRCode()" id="regenerateBtn" style="display: none;">
+                    🔄 重新生成
+                </button>
+                <button class="btn btn-outline" onclick="downloadQRCode()" id="downloadBtn" style="display: none;">
+                    💾 下載圖片
+                </button>
+                <button class="btn btn-outline" onclick="window.print()" id="printBtn" style="display: none;">
+                    🖨️ 列印
+                </button>
+                <button class="btn btn-secondary" onclick="window.close()">
+                    ✖️ 關閉
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = window.location.origin + '/lhu/api';
+        let userInfo = null;
+        let token = null;
+        let userId = null;
+
+        // 頁面載入
+        window.onload = function() {
+            checkLogin();
+            loadStudentInfo();
+        };
+
+        // 檢查登入
+        function checkLogin() {
+            token = localStorage.getItem('token');
+            const userInfoStr = localStorage.getItem('userInfo');
+            
+            if (!token || !userInfoStr) {
+                showAlert('error', '請先登入系統');
+                setTimeout(() => window.close(), 2000);
+                return;
+            }
+
+            try {
+                userInfo = JSON.parse(userInfoStr);
+                userId = userInfo.id;
+            } catch (e) {
+                showAlert('error', '用戶資訊錯誤');
+                setTimeout(() => window.close(), 2000);
+            }
+        }
+
+        // 載入學生資訊
+        async function loadStudentInfo() {
+            if (!userInfo) return;
+
+            // 顯示基本資訊
+            document.getElementById('studentId').textContent = userInfo.studentId || '-';
+            document.getElementById('studentName').textContent = userInfo.username || '-';
+            document.getElementById('department').textContent = userInfo.department || '-';
+            document.getElementById('grade').textContent = userInfo.grade || '-';
+
+            // 檢查並載入 QR Code
+            await checkQRCodeStatus();
+        }
+
+        // 檢查 QR Code 狀態
+        async function checkQRCodeStatus() {
+            try {
+                const response = await fetch(`${API_BASE}/students/${userId}/qrcode`, {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+
+                if (response.ok) {
+                    // QR Code 已存在
+                    displayQRCode();
+                    updateStatus('active', '已啟用');
+                    showActionButtons(true);
+                } else if (response.status === 404) {
+                    // QR Code 不存在
+                    updateStatus('pending', '尚未生成');
+                    document.getElementById('qrcodeDisplay').innerHTML = 
+                        '<div style="color: #999;">尚未生成 QR Code</div>';
+                    document.getElementById('generateBtn').style.display = 'inline-flex';
+                } else {
+                    throw new Error('檢查失敗');
+                }
+            } catch (error) {
+                console.error('檢查 QR Code 狀態失敗:', error);
+                updateStatus('error', '載入失敗');
+                showAlert('error', '載入 QR Code 失敗,請稍後再試');
+            }
+        }
+
+        // 顯示 QR Code (使用 fetch 載入圖片以傳遞 Authorization header)
+        async function displayQRCode() {
+            try {
+                document.getElementById('qrcodeDisplay').innerHTML = '<div class="spinner"></div>';
+                
+                const qrcodeUrl = `${API_BASE}/students/${userId}/qrcode?t=${Date.now()}`;
+                const response = await fetch(qrcodeUrl, {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+
+                if (!response.ok) {
+                    throw new Error('載入失敗');
+                }
+
+                const blob = await response.blob();
+                const imageUrl = URL.createObjectURL(blob);
+                
+                document.getElementById('qrcodeDisplay').innerHTML = 
+                    `<img src="${imageUrl}" alt="學生證 QR Code" style="width: 300px; height: 300px;">`;
+                
+            } catch (error) {
+                console.error('顯示 QR Code 失敗:', error);
+                handleImageError();
+            }
+        }
+
+        // 圖片載入錯誤處理
+        function handleImageError() {
+            updateStatus('error', '載入失敗');
+            document.getElementById('qrcodeDisplay').innerHTML = 
+                '<div style="color: #dc3545;">QR Code 載入失敗</div>';
+            document.getElementById('regenerateBtn').style.display = 'inline-flex';
+        }
+
+        // 生成 QR Code
+        async function generateQRCode() {
+            showAlert('info', '正在生成 QR Code...');
+            document.getElementById('generateBtn').disabled = true;
+
+            try {
+                const response = await fetch(`${API_BASE}/students/${userId}/qrcode`, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    showAlert('success', 'QR Code 生成成功!');
+                    displayQRCode();
+                    updateStatus('active', '已啟用');
+                    showActionButtons(true);
+                    document.getElementById('generateBtn').style.display = 'none';
+                } else {
+                    throw new Error(data.message || '生成失敗');
+                }
+            } catch (error) {
+                console.error('生成 QR Code 失敗:', error);
+                showAlert('error', '生成失敗: ' + error.message);
+                document.getElementById('generateBtn').disabled = false;
+            }
+        }
+
+        // 重新生成 QR Code
+        async function regenerateQRCode() {
+            if (!confirm('確定要重新生成 QR Code 嗎？舊的 QR Code 將會失效。')) {
+                return;
+            }
+
+            showAlert('info', '正在重新生成...');
+            await generateQRCode();
+        }
+
+        // 下載 QR Code
+        async function downloadQRCode() {
+            try {
+                const qrcodeUrl = `${API_BASE}/students/${userId}/qrcode`;
+                const response = await fetch(qrcodeUrl, {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+
+                if (!response.ok) {
+                    throw new Error('下載失敗');
+                }
+
+                const blob = await response.blob();
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = `student_qrcode_${userInfo.studentId}.png`;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                URL.revokeObjectURL(url);
+                
+                showAlert('success', '下載成功!');
+            } catch (error) {
+                console.error('下載失敗:', error);
+                showAlert('error', '下載失敗,請稍後再試');
+            }
+        }
+
+        // 更新狀態顯示
+        function updateStatus(type, text) {
+            const statusBadge = document.getElementById('qrcodeStatus');
+            statusBadge.innerHTML = `<span class="status-${type}">${text}</span>`;
+        }
+
+        // 顯示操作按鈕
+        function showActionButtons(show) {
+            document.getElementById('regenerateBtn').style.display = show ? 'inline-flex' : 'none';
+            document.getElementById('downloadBtn').style.display = show ? 'inline-flex' : 'none';
+            document.getElementById('printBtn').style.display = show ? 'inline-flex' : 'none';
+        }
+
+        // 顯示提示訊息
+        function showAlert(type, message) {
+            const alertBox = document.getElementById('alertBox');
+            alertBox.className = `alert alert-${type}`;
+            alertBox.textContent = message;
+            alertBox.style.display = 'block';
+
+            setTimeout(() => {
+                alertBox.style.display = 'none';
+            }, 5000);
+        }
+    </script>
+</body>
+</html>

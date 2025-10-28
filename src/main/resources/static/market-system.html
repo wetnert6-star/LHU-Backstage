@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>龍華科大 - 二手市集</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft JhengHei', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: white;
+            padding: 20px 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header h1 {
+            color: #667eea;
+            font-size: 24px;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 15px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: transform 0.2s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: white;
+            color: #667eea;
+            border: 2px solid #667eea;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .filters {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .filter-group {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .filter-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #666;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .filter-group select,
+        .filter-group input {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .filter-group select:focus,
+        .filter-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .items-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .item-card {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+            cursor: pointer;
+        }
+
+        .item-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .item-image {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            background: #f0f0f0;
+        }
+
+        .item-content {
+            padding: 15px;
+        }
+
+        .item-title {
+            font-size: 16px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 8px;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .item-price {
+            font-size: 20px;
+            font-weight: bold;
+            color: #e74c3c;
+            margin-bottom: 8px;
+        }
+
+        .item-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12px;
+            color: #999;
+            margin-top: 10px;
+        }
+
+        .item-status {
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: bold;
+        }
+
+        .status-available {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-sold {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .status-reserved {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .category-badge {
+            padding: 4px 10px;
+            background: #e3f2fd;
+            color: #1976d2;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+            display: inline-block;
+            margin-bottom: 8px;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            animation: fadeIn 0.3s;
+        }
+
+        .modal-content {
+            background: white;
+            margin: 3% auto;
+            padding: 0;
+            border-radius: 15px;
+            max-width: 900px;
+            max-height: 90vh;
+            overflow-y: auto;
+            animation: slideDown 0.3s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes slideDown {
+            from { transform: translateY(-50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .modal-header {
+            padding: 20px 30px;
+            border-bottom: 2px solid #e0e0e0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h2 {
+            color: #333;
+            font-size: 20px;
+        }
+
+        .close {
+            font-size: 28px;
+            font-weight: bold;
+            color: #999;
+            cursor: pointer;
+        }
+
+        .close:hover {
+            color: #333;
+        }
+
+        .modal-body {
+            padding: 30px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group.full-width {
+            grid-column: 1 / -1;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .form-group label .required {
+            color: #e74c3c;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .image-upload {
+            border: 2px dashed #e0e0e0;
+            border-radius: 8px;
+            padding: 30px;
+            text-align: center;
+            cursor: pointer;
+            transition: border-color 0.3s;
+        }
+
+        .image-upload:hover {
+            border-color: #667eea;
+        }
+
+        .image-upload input {
+            display: none;
+        }
+
+        .preview-image {
+            max-width: 100%;
+            max-height: 300px;
+            border-radius: 8px;
+            margin-top: 15px;
+        }
+
+        .alert {
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            display: none;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+        }
+
+        .empty-state svg {
+            width: 100px;
+            height: 100px;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+
+        .detail-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+
+        .detail-image {
+            width: 100%;
+            border-radius: 12px;
+        }
+
+        .detail-info h3 {
+            color: #333;
+            font-size: 24px;
+            margin-bottom: 15px;
+        }
+
+        .detail-price {
+            font-size: 32px;
+            font-weight: bold;
+            color: #e74c3c;
+            margin-bottom: 20px;
+        }
+
+        .detail-meta {
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .detail-meta p {
+            margin-bottom: 10px;
+            color: #666;
+        }
+
+        .detail-description {
+            color: #666;
+            line-height: 1.8;
+        }
+
+        @media (max-width: 768px) {
+            .items-grid {
+                grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .detail-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🛍️ 二手市集</h1>
+            <div class="header-actions">
+                <button class="btn btn-primary" onclick="openPublishModal()">發布商品</button>
+                <a href="/lhu/student-dashboard.html" class="btn btn-secondary">返回儀表板</a>
+            </div>
+        </div>
+
+        <div class="filters">
+            <div class="filter-group">
+                <label for="categoryFilter">商品分類</label>
+                <select id="categoryFilter" onchange="loadItems()">
+                    <option value="">全部分類</option>
+                    <option value="餐券票券">餐券票券</option>
+                    <option value="數位資訊">數位資訊</option>
+                    <option value="精品服飾">精品服飾</option>
+                    <option value="生活家電">生活家電</option>
+                    <option value="圖書玩具">圖書玩具</option>
+                    <option value="其他">其他</option>
+                </select>
+            </div>
+
+            <div class="filter-group">
+                <label for="statusFilter">商品狀態</label>
+                <select id="statusFilter" onchange="loadItems()">
+                    <option value="">全部狀態</option>
+                    <option value="available" selected>可購買</option>
+                    <option value="reserved">已保留</option>
+                    <option value="sold">已售出</option>
+                </select>
+            </div>
+
+            <div class="filter-group">
+                <label for="searchInput">搜尋商品</label>
+                <input type="text" id="searchInput" placeholder="輸入商品名稱..." onkeyup="handleSearch(event)">
+            </div>
+        </div>
+
+        <div id="itemsContainer">
+            <div class="items-grid" id="itemsGrid">
+                <div class="empty-state">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
+                    </svg>
+                    <p>載入中...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 發布商品 Modal -->
+    <div id="publishModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>發布商品</h2>
+                <span class="close" onclick="closePublishModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div id="alertBox" class="alert"></div>
+
+                <form id="publishForm">
+                    <div class="form-grid">
+                        <div class="form-group full-width">
+                            <label for="itemName">商品名稱 <span class="required">*</span></label>
+                            <input type="text" id="itemName" placeholder="例如：二手 iPhone 13" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="itemCategory">商品分類 <span class="required">*</span></label>
+                            <select id="itemCategory" required>
+                                <option value="">請選擇</option>
+                                <option value="餐券票券">餐券票券</option>
+                                <option value="數位資訊">數位資訊</option>
+                                <option value="精品服飾">精品服飾</option>
+                                <option value="生活家電">生活家電</option>
+                                <option value="圖書玩具">圖書玩具</option>
+                                <option value="其他">其他</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="itemPrice">價格 (元) <span class="required">*</span></label>
+                            <input type="number" id="itemPrice" placeholder="0" min="0" required>
+                        </div>
+
+                        <div class="form-group full-width">
+                            <label for="itemInfo">商品描述 <span class="required">*</span></label>
+                            <textarea id="itemInfo" placeholder="請詳細描述商品狀況、使用時間等..." required></textarea>
+                        </div>
+
+                        <div class="form-group full-width">
+                            <label>商品圖片</label>
+                            <div class="image-upload" onclick="document.getElementById('itemImage').click()">
+                                <input type="file" id="itemImage" accept="image/*" onchange="previewImage(event)">
+                                <p>📷 點擊上傳商品圖片</p>
+                                <p style="font-size: 12px; color: #999; margin-top: 5px;">支援 JPG, PNG 格式</p>
+                                <img id="imagePreview" class="preview-image" style="display: none;">
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 20px;" id="submitBtn">
+                        發布商品
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- 商品詳情 Modal -->
+    <div id="detailModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>商品詳情</h2>
+                <span class="close" onclick="closeDetailModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div id="detailContent"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = window.location.origin + '/lhu/api';
+    let currentUser = null;
+
+        window.onload = async function() {
+            const token = localStorage.getItem('token');
+            const userInfo = localStorage.getItem('userInfo');
+
+            if (token && userInfo) {
+                currentUser = JSON.parse(userInfo);
+                // 充實使用者資訊，確保含有 studentId（發布商品需要）
+                try {
+                    await hydrateUserInfo();
+                } catch (e) {
+                    console.warn('取得完整使用者資訊失敗（可稍後重試）:', e);
+                }
+            }
+
+            loadItems();
+        };
+
+        // 透過 /auth/userInfo 取得完整使用者資訊（含 studentId）並寫回 localStorage
+        async function hydrateUserInfo() {
+            const token = localStorage.getItem('token');
+            if (!token) return;
+            const resp = await fetch(`${API_BASE}/auth/userInfo`, {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            if (!resp.ok) return;
+            const result = await resp.json();
+            if (result && result.success && result.data) {
+                const merged = { ...(currentUser || {}), ...result.data };
+                currentUser = merged;
+                localStorage.setItem('userInfo', JSON.stringify(merged));
+                console.debug('[market] 已更新 userInfo:', merged);
+            }
+        }
+
+        // 載入商品列表
+        async function loadItems() {
+            const category = document.getElementById('categoryFilter').value;
+            const status = document.getElementById('statusFilter').value;
+
+            try {
+                let url = `${API_BASE}/market-items?page=0&size=50`;
+                if (status) url += `&status=${status}`;
+                if (category) url += `&category=${encodeURIComponent(category)}`;
+
+                const token = localStorage.getItem('token');
+                const headers = token ? { 'Authorization': `Bearer ${token}` } : {};
+
+                const response = await fetch(url, { headers });
+                const result = await response.json();
+
+                if (response.ok && result.success) {
+                    // 後端回傳 {total, pages, records}
+                    const items = result.data.records || [];
+                    displayItems(items);
+                } else {
+                    showEmptyState('無法載入商品列表');
+                }
+            } catch (error) {
+                console.error('載入商品失敗:', error);
+                showEmptyState('載入失敗，請重新整理頁面');
+            }
+        }
+
+        // 顯示商品列表
+        function displayItems(items) {
+            const container = document.getElementById('itemsGrid');
+
+            if (!items || items.length === 0) {
+                showEmptyState('目前沒有商品');
+                return;
+            }
+
+            const html = items.map(item => {
+                // 兼容不同後端回傳格式：principal 或 userName/userNickname
+                const displayName = item.principal || item.userNickname || item.userName || '匿名';
+                
+                // 圖片 URL 正常化：若後端回傳的是純檔名，補上 /lhu/uploads 前綴
+                const imgSrc = (item.itemImage && !item.itemImage.startsWith('http'))
+                    ? `${window.location.origin}/lhu/uploads/${item.itemImage}`
+                    : (item.itemImage || '/lhu/static/placeholder.svg');
+
+                return `
+                <div class="item-card" onclick="showItemDetail('${item.itemId}')">
+                    <img src="${imgSrc}" alt="${item.itemName}" class="item-image" onerror="this.src='/lhu/static/placeholder.svg'">
+                    <div class="item-content">
+                        <span class="category-badge">${item.itemCategory || '其他'}</span>
+                        <div class="item-title">${item.itemName}</div>
+                        <div class="item-price">NT$ ${item.itemPrice}</div>
+                        <div class="item-meta">
+                            <span>👤 ${displayName}</span>
+                            <span class="item-status status-${item.itemStatus || 'available'}">
+                                ${getStatusText(item.itemStatus)}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+                `;
+            }).join('');
+
+            container.innerHTML = html;
+        }
+
+        // 搜尋商品
+        function handleSearch(event) {
+            if (event.key === 'Enter') {
+                loadItems();
+            }
+        }
+
+        // 打開發布 Modal
+        function openPublishModal() {
+            const token = localStorage.getItem('token');
+            if (!token) {
+                alert('請先登入才能發布商品！');
+                window.location.href = '/lhu/index.html';
+                return;
+            }
+            document.getElementById('publishModal').style.display = 'block';
+        }
+
+        function closePublishModal() {
+            document.getElementById('publishModal').style.display = 'none';
+            document.getElementById('publishForm').reset();
+            document.getElementById('imagePreview').style.display = 'none';
+        }
+
+        // 預覽圖片
+        function previewImage(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const preview = document.getElementById('imagePreview');
+                    preview.src = e.target.result;
+                    preview.style.display = 'block';
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        // 提交發布表單
+        document.getElementById('publishForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            // 確保擁有完整 userInfo（含 studentId）
+            let userInfo = JSON.parse(localStorage.getItem('userInfo') || '{}');
+            if (!userInfo.studentId) {
+                try { await hydrateUserInfo(); } catch {}
+                userInfo = JSON.parse(localStorage.getItem('userInfo') || '{}');
+            }
+            if (!userInfo.studentId) {
+                showAlert('找不到您的學號，請先重新登入後再發布商品。', 'error');
+                return;
+            }
+
+            const formData = new FormData();
+            
+            const marketItem = {
+                userAccount: userInfo.studentId, // 後端 SysUser.userAccount 以學號對應
+                itemName: document.getElementById('itemName').value.trim(),
+                itemCategory: document.getElementById('itemCategory').value,
+                itemPrice: document.getElementById('itemPrice').value,
+                itemInfo: document.getElementById('itemInfo').value.trim(),
+                itemType: '賣東西', // 使用中文,對應後端的期望值
+                itemStatus: '拍賣中'
+            };
+
+            console.debug('[market] 將提交 userAccount:', marketItem.userAccount);
+
+            // 基本前端驗證
+            if (!marketItem.itemName || !marketItem.itemCategory || !marketItem.itemInfo) {
+                showAlert('請完整填寫商品名稱、分類與描述', 'error');
+                return;
+            }
+            const priceNum = Number(marketItem.itemPrice);
+            if (!priceNum || priceNum < 0.01) {
+                showAlert('價格需大於 0', 'error');
+                return;
+            }
+
+            formData.append('marketItem', new Blob([JSON.stringify(marketItem)], {
+                type: 'application/json'
+            }));
+
+            const imageFile = document.getElementById('itemImage').files[0];
+            if (imageFile) {
+                formData.append('file', imageFile);
+            } else {
+                // 賣東西必須上傳圖片
+                showAlert('請上傳商品圖片（賣東西必須附圖）', 'error');
+                return;
+            }
+
+            setLoading(true);
+
+            try {
+                const token = localStorage.getItem('token');
+                const response = await fetch(`${API_BASE}/market-items`, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: formData
+                });
+
+                const result = await response.json();
+
+                if (response.ok && result.success) {
+                    showAlert('商品發布成功！', 'success');
+                    setTimeout(() => {
+                        closePublishModal();
+                        loadItems();
+                    }, 1500);
+                } else {
+                    // 顯示更可操作的提示
+                    const msg = result.message || '發布失敗，請稍後再試';
+                    if (msg.includes('查無該使用者帳號')) {
+                        showAlert('後端找不到您的帳號，請嘗試重新登入或聯繫管理員開通市集權限。', 'error');
+                    } else {
+                        showAlert(msg, 'error');
+                    }
+                }
+            } catch (error) {
+                console.error('發布商品失敗:', error);
+                showAlert('系統錯誤，請稍後再試', 'error');
+            } finally {
+                setLoading(false);
+            }
+        });
+
+        // 顯示商品詳情
+        async function showItemDetail(itemId) {
+            try {
+                const token = localStorage.getItem('token');
+                const headers = token ? { 'Authorization': `Bearer ${token}` } : {};
+
+                const response = await fetch(`${API_BASE}/market-items/${itemId}`, { headers });
+                const result = await response.json();
+
+                if (response.ok && result.success) {
+                    const item = result.data;
+                    displayItemDetail(item);
+                    document.getElementById('detailModal').style.display = 'block';
+                } else {
+                    alert('無法載入商品詳情');
+                }
+            } catch (error) {
+                console.error('載入商品詳情失敗:', error);
+                alert('系統錯誤');
+            }
+        }
+
+        function displayItemDetail(item) {
+            const html = `
+                <div class="detail-grid">
+                    <div>
+                        <img src="${(item.itemImage && !item.itemImage.startsWith('http')) ? `${window.location.origin}/lhu/uploads/${item.itemImage}` : (item.itemImage || '/lhu/static/placeholder.svg')}" alt="${item.itemName}" class="detail-image" onerror="this.src='/lhu/static/placeholder.svg'">
+                    </div>
+                    <div class="detail-info">
+                        <span class="category-badge">${item.itemCategory || '其他'}</span>
+                        <h3>${item.itemName}</h3>
+                        <div class="detail-price">NT$ ${item.itemPrice}</div>
+                        
+                        <div class="detail-meta">
+                            <p><strong>賣家：</strong>${item.principal || '匿名'}</p>
+                            <p><strong>狀態：</strong><span class="item-status status-${item.itemStatus}">${getStatusText(item.itemStatus)}</span></p>
+                            <p><strong>上架時間：</strong>${formatDate(item.itemStartDate)}</p>
+                            ${item.daysRemaining ? `<p><strong>剩餘天數：</strong>${item.daysRemaining} 天</p>` : ''}
+                        </p>
+                        
+                        <div class="detail-description">
+                            <h4 style="margin-bottom: 10px;">商品描述</h4>
+                            <p>${item.itemInfo || '無描述'}</p>
+                        </div>
+                        
+                        ${item.itemStatus === 'available' ? `
+                            <button class="btn btn-primary" style="width: 100%; margin-top: 20px;" onclick="contactSeller('${item.itemId}')">
+                                聯絡賣家
+                            </button>
+                        ` : ''}
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('detailContent').innerHTML = html;
+        }
+
+        function closeDetailModal() {
+            document.getElementById('detailModal').style.display = 'none';
+        }
+
+        // 聯絡賣家
+        function contactSeller(itemId) {
+            alert('聯絡功能開發中...\n\n您可以通過站內信或其他方式聯繫賣家');
+        }
+
+        // 狀態文字轉換
+        function getStatusText(status) {
+            const statusMap = {
+                'available': '可購買',
+                'reserved': '已保留',
+                'sold': '已售出'
+            };
+            return statusMap[status] || status;
+        }
+
+        // 格式化日期
+        function formatDate(dateString) {
+            if (!dateString) return '';
+            const date = new Date(dateString);
+            return date.toLocaleDateString('zh-TW');
+        }
+
+        // 顯示空狀態
+        function showEmptyState(message) {
+            document.getElementById('itemsGrid').innerHTML = `
+                <div class="empty-state">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
+                    </svg>
+                    <p>${message}</p>
+                </div>
+            `;
+        }
+
+        // 顯示提示訊息
+        function showAlert(message, type) {
+            const alertBox = document.getElementById('alertBox');
+            alertBox.textContent = message;
+            alertBox.className = `alert alert-${type}`;
+            alertBox.style.display = 'block';
+
+            setTimeout(() => {
+                alertBox.style.display = 'none';
+            }, 5000);
+        }
+
+        // 設定載入狀態
+        function setLoading(isLoading) {
+            const btn = document.getElementById('submitBtn');
+            btn.disabled = isLoading;
+            btn.textContent = isLoading ? '發布中...' : '發布商品';
+        }
+
+        // 點擊 Modal 外部關閉
+        window.onclick = function(event) {
+            if (event.target.className === 'modal') {
+                event.target.style.display = 'none';
+            }
+        }
+    </script>
+</body>
+</html>
